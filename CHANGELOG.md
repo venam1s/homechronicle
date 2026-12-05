@@ -9,6 +9,7 @@ While a version is in beta, its section is headed `## [X.Y.Z] — Unreleased` an
 Settings is reorganised into **You** and **This home** with one row layout throughout, the dashboard and the device pages count days in your time zone, and the date in the top bar can be hidden.
 
 ### Beta notes
+- **beta.4:** Settings fixes and dependency security updates. Two household settings saved a moment apart no longer lose one, a settings page that cannot load says so and offers **Try again**, a personal preference that cannot be saved says so and returns to the saved value, and the hour pickers show the right hour in half-hour time zones. Nothing stored changes and there is no database change, so going back is safe.
 - **beta.3:** adds **Settings › Appearance › Alerts in menu**, a per-member setting that hides the Alerts link, and the Quiet Hours panel now grows to fit its list on a busy night. The new setting is stored with your other preferences and nothing existing changes; an earlier version ignores it, so going back is safe.
 - **beta.2:** dashboard layout fixes: the weekday heatmap fills its panel, and the Quiet Hours panel collapses to one row on a quiet night. Nothing stored changes; your saved dashboard layout is kept.
 - **beta.1:** first beta of 0.7.0. Settings is reorganised and every setting saves through one path; daily counts follow your time zone. No stored setting was renamed or moved and there is no database change, so going back to 0.6.0 is safe.
@@ -49,6 +50,9 @@ Settings is reorganised into **You** and **This home** with one row layout throu
 ### Security
 - Updated react-router to 7.18.7 for three advisories. All three concern server rendering and server-sent route data, neither of which this app uses.
 - Updated cross-spawn and minimatch in the listener. cross-spawn's advisories apply to Windows only and it is used only while installing; minimatch matches the migration file names at startup.
+
+### Docs
+- The environment variable reference and `.env.example` now list `EVENTS_EXPORT_RATE_LIMIT_MAX`, `EVENTS_MAX_EXPORT_ROWS` and `HAP_UNREACHABLE_RETRY_MS`; the reference also lists `CATEGORIES_FILE`.
 
 ### Internal
 - GitHub Actions is the CI of record: tests, boot smoke, the docs site, the beta deploy and releases run from `.github/workflows` on the homelab runner, and `.gitlab-ci.yml` is retired. Every release is still mirrored to GitLab for installs up to v0.5.0, which only check there for updates.
