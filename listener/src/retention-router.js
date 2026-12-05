@@ -87,6 +87,21 @@ export function createRetentionRouter({ getSettings, saveSettings, sweepMs = 0 }
     message: { error: 'Too many requests' },
   });
 
+  // One read-merge-write at a time. getSettings() only reflects a save once it has finished,
+  // so two requests that overlapped both merged into the same old settings and the second
+  // write dropped the first one's keys. The Settings page saves each group on its own queue,
+  // so changes in two groups a moment apart did exactly that.
+  let lastUpdate = Promise.resolve();
+  function applyUpdates(updates) {
+    const run = lastUpdate.then(async () => {
+      await saveSettings({ ...getSettings(), ...updates });
+      return getSettings();
+    });
+    // A failed save rejects its own request only; the next one still runs.
+    lastUpdate = run.catch(() => {});
+    return run;
+  }
+
   router.get('/retention', (_req, res) => {
     res.json(settingsToJson(getSettings(), sweepMs));
   });
@@ -234,10 +249,7 @@ export function createRetentionRouter({ getSettings, saveSettings, sweepMs = 0 }
       return res.status(400).json({ error: 'No supported settings provided.' });
     }
 
-    const current = getSettings();
-    const nextSettings = { ...current, ...updates };
-    await saveSettings(nextSettings);
-    const saved = getSettings();
+    const saved = await applyUpdates(updates);
     log.info(
       `[setup] Settings updated: retention=${saved.retentionDays}d stale=${saved.staleThresholdHours}h autoScanHomeKit=${saved.autoScanHomeKit}`
     );
