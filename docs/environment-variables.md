@@ -56,6 +56,8 @@ Use `.env.example` for a minimal setup, then add only what you need from this re
 | `API_STATS_RATE_LIMIT_MAX` | `120` | listener | Max stats/accessories requests per window per client key. |
 | `EVENTS_RATE_LIMIT_WINDOW_MS` | `60000` | listener | Window size for `/api/events*` read-route rate limiting (milliseconds). |
 | `EVENTS_RATE_LIMIT_MAX` | `300` | listener | Max `/api/events*` requests per window per client key. |
+| `EVENTS_EXPORT_RATE_LIMIT_MAX` | `10` | listener | Max Timeline export downloads per window per client key. Uses the `EVENTS_RATE_LIMIT_WINDOW_MS` window. |
+| `EVENTS_MAX_EXPORT_ROWS` | `500000` | listener | Most rows one Timeline export may contain (1,000 to 10,000,000). A larger selection is cut off at this many rows. |
 | `ALERTS_READ_RATE_LIMIT_WINDOW_MS` | `60000` | listener | Window size for `/api/alerts` GET rate limiting (milliseconds). |
 | `ALERTS_READ_RATE_LIMIT_MAX` | `180` | listener | Max `/api/alerts` GET requests per window per client key. |
 | `ALERTS_WRITE_RATE_LIMIT_WINDOW_MS` | `60000` | listener | Window size for `/api/alerts` write-route rate limiting (milliseconds). |
@@ -66,6 +68,7 @@ Use `.env.example` for a minimal setup, then add only what you need from this re
 | `ROOMS_FILE` | `/app/data/rooms.json` in prod | listener | Rooms JSON storage path. |
 | `NOTES_FILE` | `/app/data/notes.json` in prod | listener | Device notes JSON storage path. |
 | `KEEP_TOGETHER_FILE` | `/app/data/keep-together.json` in prod | listener | Bridged accessories kept as one device instead of split per service. |
+| `CATEGORIES_FILE` | `/app/data/categories.json` in prod | listener | Device category overrides JSON storage path. |
 | `RETENTION_FILE` | `/app/data/retention.json` in prod | listener | Retention settings JSON storage path. |
 | `STORE_REFRESH_INTERVAL_MS` | `30000` | listener | Refresh interval for JSON stores. |
 | `DISCOVERY_SCAN_ENABLED` | `true` | listener | Enable periodic HomeKit discovery scans. |
@@ -96,6 +99,7 @@ Use `.env.example` for a minimal setup, then add only what you need from this re
 | `RECONNECT_MAX_MS` | `60000` | listener | Max reconnect delay for HomeKit subscribers. |
 | `HAP_REQUEST_TIMEOUT_MS` | `30000` | listener | Upper bound for a single HomeKit request (`getAccessories`, `subscribeCharacteristics`, `getCharacteristics`). On expiry the connection is closed and the normal reconnect path takes over instead of the device hanging forever. |
 | `HAP_PAIR_TIMEOUT_MS` | `60000` | listener | Upper bound for a HomeKit pair-setup (SRP) handshake during auto/scheduled repair. Longer than the request timeout because slow accessories legitimately take a while. |
+| `HAP_UNREACHABLE_RETRY_MS` | `600000` | listener | How often to retry a HomeKit device that has failed 5 times in a row and is not announced on the network (1 minute to 24 hours). It is retried quietly until it reappears. |
 
 ## Matter
 
