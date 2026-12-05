@@ -9,7 +9,7 @@
  * the others' values cross-device. With one provider there is ONE buffer → ONE coalesced
  * PUT containing every key set during the window → no racing PUTs, no dropped keys.
  *
- * Exposes via context: { prefs, isLoading, setPrefsBlob, seedIfEmpty }.
+ * Exposes via context: { prefs, isLoading, setPrefsBlob, patchCache, seedIfEmpty, flushNow, reverted }.
  *
  * Query key: ['me', 'preferences'] — distinct from ['auth', 'me'] (D-09 collision guard).
  * Enabled: !!user?.id — automatically disabled when logged out or AUTH_ENABLED=false.
@@ -20,11 +20,12 @@
  * so consumers degrade to their pure-localStorage anon path (PREF-05/D-15) with zero server calls.
  */
 
-import { createContext, useEffect, useRef } from 'react';
+import { createContext, useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchJson, API_BASE, withApiAuthHeaders } from '../lib/api.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { D12_KEYS } from '../lib/prefKeys.js';
+import { useToast } from './Toast.jsx';
 
 // Debounce interval for coalescing rapid setPrefsBlob calls into one PUT.
 const DEBOUNCE_MS = 500;
@@ -77,6 +78,7 @@ const NO_PROVIDER_DEFAULT = {
   // Outside the provider (anonymous pages, tests) there is nothing buffered to
   // write, so a flush is a no-op that still resolves — callers can always await it.
   flushNow: () => Promise.resolve(),
+  reverted: null,
 };
 
 export const UserPreferencesContext = createContext(NO_PROVIDER_DEFAULT);
@@ -107,12 +109,22 @@ export function UserPreferencesProvider({ children }) {
   const refetchKickedRef = useRef(false);
   // Consecutive failed PUTs, for the retry cap. Reset by any successful PUT.
   const putFailuresRef = useRef(0);
+  // The blob as the server last reported it (the GET, then each PUT's reply): what a save
+  // that finally fails goes back to. The query cache cannot serve, it holds optimistic values.
+  const confirmedRef = useRef(null);
+  // The saved values giveUpOn last put back; a new object each time. usePreference applies it.
+  const [reverted, setReverted] = useState(null);
+  const { addToast } = useToast();
 
   const { data: prefs, isLoading } = useQuery({
     queryKey: ['me', 'preferences'],
     // Self-contained queryFn — unwraps { prefs: {...} } envelope (D-09).
     queryFn: () =>
-      fetchJson(`${API_BASE}/me/preferences`).then((d) => d?.prefs ?? {}),
+      fetchJson(`${API_BASE}/me/preferences`).then((d) => {
+        const blob = d?.prefs ?? {};
+        confirmedRef.current = blob;
+        return blob;
+      }),
     enabled: !!user?.id,
     staleTime: 60_000,
     retry: false,
@@ -149,6 +161,8 @@ export function UserPreferencesProvider({ children }) {
     pendingPartialRef.current = {};
     putFailuresRef.current = 0;
     flushWaitsRef.current = 0;
+    confirmedRef.current = null; // the next account's GET fills it
+    setReverted(null);
     flushSeqRef.current += 1; // ignore replies to PUTs from the previous session
     pendingResolversRef.current.splice(0).forEach(({ resolve }) => resolve());
   }, [user?.id]);
@@ -233,6 +247,9 @@ export function UserPreferencesProvider({ children }) {
         try {
           const data = await putMutation.mutateAsync(partial);
           putFailuresRef.current = 0;
+          if (userIdRef.current === flushOwner) {
+            confirmedRef.current = data?.prefs ?? { ...(confirmedRef.current ?? {}), ...partial };
+          }
           // The reply is the server's whole merged blob, so a stale tab also picks up what
           // other tabs and devices saved. Adopt it only if no newer flush (or a value adopted
           // from another tab, see patchCache) has superseded this one — prevents a slow
@@ -254,11 +271,49 @@ export function UserPreferencesProvider({ children }) {
             }
           } else {
             putFailuresRef.current = 0;
+            // Given up. Not for a user who has since signed out: the change was theirs.
+            if (userIdRef.current === flushOwner) giveUpOn(partial);
           }
         } finally {
           resolvers.forEach(({ resolve }) => resolve());
         }
       });
+  }
+
+  /**
+   * giveUpOn(partial) — a save that will not be retried: say so, and put the saved values
+   * back so the screen stops showing something the account does not hold.
+   *
+   * Only a key that still shows the failed value goes back. A key the user has changed again
+   * (buffered, or already sent by a later flush) belongs to that newer save. A key the account
+   * has never held is dropped from the cache and keeps its value on this device, exactly as
+   * for a signed-out visitor: there is no saved value to return to.
+   */
+  function giveUpOn(partial) {
+    addToast('Failed to save your preferences', 'error');
+
+    const confirmed = confirmedRef.current;
+    const cache = queryClient.getQueryData(['me', 'preferences']);
+    if (!confirmed || !cache || typeof cache !== 'object') return;
+
+    const next = { ...cache };
+    const restored = {};
+    let changed = false;
+    for (const key of Object.keys(partial)) {
+      if (key in pendingPartialRef.current) continue;
+      if (JSON.stringify(cache[key]) !== JSON.stringify(partial[key])) continue;
+      if (key in confirmed) {
+        next[key] = confirmed[key];
+        restored[key] = confirmed[key];
+      } else {
+        delete next[key];
+      }
+      changed = true;
+    }
+    if (changed) queryClient.setQueryData(['me', 'preferences'], next);
+    // The cache alone is not enough: usePreference follows the blob only when it sees a key's
+    // value change, and a save that fails at once is put back before it saw the new one.
+    if (Object.keys(restored).length > 0) setReverted({ values: restored });
   }
 
   function setPrefsBlob(partial) {
@@ -428,6 +483,7 @@ export function UserPreferencesProvider({ children }) {
     patchCache,
     seedIfEmpty,
     flushNow,
+    reverted,
   };
 
   return (

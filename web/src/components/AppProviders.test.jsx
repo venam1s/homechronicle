@@ -32,6 +32,7 @@ vi.mock('../hooks/useAuth.js', () => ({
 
 const { default: AppProviders } = await import('./AppProviders.jsx');
 const { UserPreferencesProvider } = await import('./UserPreferencesProvider.jsx');
+const { ToastProvider } = await import('./Toast.jsx');
 const { default: AppearanceProvider } = await import('./AppearanceProvider.jsx');
 const { DEFAULT_PALETTE } = await import('../lib/palettes.js');
 
@@ -93,9 +94,11 @@ describe('the inverted nesting that shipped', () => {
 
   it('fetches the blob but never applies it', async () => {
     renderTree(
-      <AppearanceProvider>
-        <UserPreferencesProvider><span>app</span></UserPreferencesProvider>
-      </AppearanceProvider>,
+      <ToastProvider>
+        <AppearanceProvider>
+          <UserPreferencesProvider><span>app</span></UserPreferencesProvider>
+        </AppearanceProvider>
+      </ToastProvider>,
     );
 
     await waitFor(() => expect(fetchJson).toHaveBeenCalled());

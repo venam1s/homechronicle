@@ -99,7 +99,7 @@ export function usePreference(key, defaultValue, {
   followOtherTabs = false,
 } = {}) {
   const { user } = useAuth();
-  const { prefs, setPrefsBlob, patchCache } = useUserPreferences();
+  const { prefs, setPrefsBlob, patchCache, reverted } = useUserPreferences();
   // The storage listener is registered once per mount; read these through a ref so it always
   // sees the current user and provider.
   const latestRef = useRef({ user, patchCache });
@@ -197,6 +197,28 @@ export function usePreference(key, defaultValue, {
     setValue_(serverVal);
     writeLocal(localStorageKey, serverVal, serialize);
   }, [prefs]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // REVERT: a save the provider gave up on. It has put the saved value back in the blob, but
+  // the reconciliation above only acts when it sees this key's value change there, and a save
+  // that fails at once is put back before this hook ever saw the new value. So the provider
+  // also says which keys it put back. An instance mounted afterwards ignores an old revert:
+  // the value it would apply may be older than what the account holds by then.
+  const seenRevertRef = useRef(reverted);
+  useEffect(() => {
+    if (reverted === seenRevertRef.current) return;
+    seenRevertRef.current = reverted;
+    if (!user || !reverted || !(key in reverted.values)) return;
+
+    const savedVal = reverted.values[key];
+    if (typeof savedVal !== typeof defaultValue) return;
+    try {
+      lastReconciledRef.current = serialize(savedVal);
+    } catch {
+      return;
+    }
+    setValue_(savedVal);
+    writeLocal(localStorageKey, savedVal, serialize);
+  }, [reverted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // SETTER
   function setValue(newVal) {

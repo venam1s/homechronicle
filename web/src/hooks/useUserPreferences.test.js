@@ -32,6 +32,7 @@ import { useAuth } from './useAuth.js';
 import { useUserPreferences } from './useUserPreferences.js';
 import { usePreference } from './usePreference.js';
 import { UserPreferencesProvider } from '../components/UserPreferencesProvider.jsx';
+import { ToastProvider } from '../components/Toast.jsx';
 
 // The query/debounce/seed logic lives in UserPreferencesProvider; useUserPreferences is a
 // thin context consumer (CR-01 fix). The wrapper nests the provider so the consumer sees
@@ -47,7 +48,8 @@ function makeWrapper() {
     return createElement(
       QueryClientProvider,
       { client: queryClient },
-      createElement(UserPreferencesProvider, null, children),
+      // The provider reports a save it gives up on with a toast, so it needs the toast context.
+      createElement(ToastProvider, null, createElement(UserPreferencesProvider, null, children)),
     );
   }, queryClient };
 }

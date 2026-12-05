@@ -61,6 +61,8 @@ describe('C. seedIfEmpty assembles full D-12 snapshot (theme + dashboard + toast
     // The query/debounce/seed logic lives in UserPreferencesProvider (CR-01 fix); the
     // consumer hook reads it from context, so the provider must wrap the renderHook tree.
     const { UserPreferencesProvider } = await vi.importActual('../components/UserPreferencesProvider.jsx');
+    // The provider reports a save it gives up on with a toast, so it needs the toast context.
+    const { ToastProvider } = await vi.importActual('../components/Toast.jsx');
 
     const qc = new QC({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });
 
@@ -71,7 +73,7 @@ describe('C. seedIfEmpty assembles full D-12 snapshot (theme + dashboard + toast
     const wrapper = ({ children }) => createElement(
       QCP,
       { client: qc },
-      createElement(UserPreferencesProvider, null, children),
+      createElement(ToastProvider, null, createElement(UserPreferencesProvider, null, children)),
     );
     const { result } = renderHook(() => realUseUserPreferences(), { wrapper });
 

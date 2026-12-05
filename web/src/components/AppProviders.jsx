@@ -18,7 +18,9 @@ import AppearanceProvider from './AppearanceProvider.jsx';
  *
  * The invariants, in order:
  *   ToastProvider            toasts are available to everything below
- *   UserPreferencesProvider  owns the account blob; MUST enclose appearance
+ *   UserPreferencesProvider  owns the account blob; MUST enclose appearance,
+ *                            and reports a failed save with a toast, so it
+ *                            MUST sit inside ToastProvider
  *   AppearanceProvider       paints theme + palette onto <html>
  *
  * All three sit ABOVE the router so every route is covered, authenticated or
