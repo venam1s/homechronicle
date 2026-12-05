@@ -134,6 +134,18 @@ describe('DevicesGroup: Scheduled Repair', () => {
     await act(() => vi.advanceTimersByTimeAsync(300));
     expect(setup.saveRepairMutation.mutateAsync).toHaveBeenCalledWith({ hour: localHourToUtc(5) });
   });
+
+  // IST is UTC+5:30: 23:00 UTC is 04:30 local, which is not one of the picker's whole hours.
+  it('shows the saved repair hour in a half-hour time zone', () => {
+    const zone = vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-330);
+    try {
+      renderGroup(makeSetup({ repairConfig: { enabled: true, hour: 23, lastRunAt: null, lastRunResult: null } }));
+      const picker = screen.getByRole('combobox', { name: 'Repair hour' });
+      expect(within(picker).getByRole('option', { name: '5 AM' }).selected).toBe(true);
+    } finally {
+      zone.mockRestore();
+    }
+  });
 });
 
 describe('DevicesGroup: HomeKit auto-scan', () => {

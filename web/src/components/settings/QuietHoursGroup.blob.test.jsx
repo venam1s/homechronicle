@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastProvider } from '../Toast.jsx';
@@ -168,6 +168,27 @@ describe('D. Quiet-hours anon path — changes go to saveRetentionMutation, not 
 
     expect(setup.saveRetentionMutation.mutateAsync).toHaveBeenCalledWith({ quietHoursStart: localHourToUtc(21) });
     expect(mockSetPrefsBlob).not.toHaveBeenCalled();
+  });
+  // IST is UTC+5:30: 23:00 UTC is 04:30 local and 06:00 UTC is 11:30, neither a whole hour.
+  it('shows the saved start and end in a half-hour time zone', () => {
+    const zone = vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-330);
+    try {
+      renderGroup(makeSetup({
+        retentionConfig: makeRetentionConfig({ quietHoursEnabled: true, quietHoursStart: 23, quietHoursEnd: 6 }),
+      }));
+      const selected = (name) => {
+        const picker = screen.getByRole('combobox', { name });
+        return within(picker).getAllByRole('option').find((o) => o.selected).textContent;
+      };
+      expect(localHourToUtc(5)).toBe(23);
+      expect(localHourToUtc(12)).toBe(6);
+      expect(screen.getByRole('combobox', { name: 'Quiet hours start' })).toHaveValue('5');
+      expect(selected('Quiet hours start')).toBe('5 AM');
+      expect(screen.getByRole('combobox', { name: 'Quiet hours end' })).toHaveValue('12');
+      expect(selected('Quiet hours end')).toBe('12 PM');
+    } finally {
+      zone.mockRestore();
+    }
   });
 });
 

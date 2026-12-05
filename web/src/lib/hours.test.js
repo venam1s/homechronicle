@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { utcHourToLocal, localHourToUtc, rotateUtcHoursToLocal, formatHour12 } from './hours.js';
+import { utcHourToLocal, utcHourToLocalOption, localHourToUtc, rotateUtcHoursToLocal, formatHour12 } from './hours.js';
 
 // getTimezoneOffset() is minutes BEHIND UTC: EDT is +240, IST (UTC+5:30) is -330.
 function inZone(offsetMinutes) {
@@ -43,6 +43,32 @@ describe('hour helpers', () => {
       const utc = Array.from({ length: 24 }, (_, h) => h + 1);
       const local = rotateUtcHoursToLocal(utc);
       expect([...local].sort((a, b) => a - b)).toEqual(utc);
+    });
+  });
+
+  // An hour picker lists whole hours. In a half-hour zone utcHourToLocal() returns 4.5,
+  // which matches none of them, so the picker showed the wrong hour.
+  describe('utcHourToLocalOption', () => {
+    it.each([
+      ['IST (UTC+5:30)', -330],
+      ['Nepal (UTC+5:45)', -345],
+      ['Newfoundland (UTC-3:30)', 210],
+      ['EDT (UTC-4)', 240],
+      ['UTC', 0],
+    ])('in %s, gives the whole local hour that saves back to the same UTC hour', (_name, offset) => {
+      inZone(offset);
+      for (let utc = 0; utc < 24; utc += 1) {
+        const option = utcHourToLocalOption(utc);
+        expect(Number.isInteger(option)).toBe(true);
+        expect(option).toBeGreaterThanOrEqual(0);
+        expect(option).toBeLessThan(24);
+        expect(localHourToUtc(option)).toBe(utc);
+      }
+    });
+
+    it('matches utcHourToLocal in a whole-hour zone', () => {
+      inZone(240);
+      expect(utcHourToLocalOption(3)).toBe(utcHourToLocal(3));
     });
   });
 

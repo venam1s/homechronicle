@@ -5,7 +5,7 @@ import SettingsRow from './SettingsRow.jsx';
 import Toggle from './Toggle.jsx';
 import { SELECT_CLASS } from './fieldStyles.js';
 import { HOURS_OPTIONS } from './hourOptions.js';
-import { localHourToUtc, utcHourToLocal } from '../../lib/hours.js';
+import { localHourToUtc, utcHourToLocalOption } from '../../lib/hours.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { usePreference } from '../../hooks/usePreference.js';
 import { useUserPreferences } from '../../hooks/useUserPreferences.js';
@@ -67,11 +67,11 @@ export default function QuietHoursGroup({ setup }) {
 
   const savedEnabled = blobHasQh ? blobQhEnabled : Boolean(retentionConfig?.quietHoursEnabled ?? false);
   const savedStart = blobHasQh
-    ? utcHourToLocal(blobQhStart)
-    : (retentionConfig?.quietHoursStart != null ? utcHourToLocal(retentionConfig.quietHoursStart) : 22);
+    ? utcHourToLocalOption(blobQhStart)
+    : (retentionConfig?.quietHoursStart != null ? utcHourToLocalOption(retentionConfig.quietHoursStart) : 22);
   const savedEnd = blobHasQh
-    ? utcHourToLocal(blobQhEnd)
-    : (retentionConfig?.quietHoursEnd != null ? utcHourToLocal(retentionConfig.quietHoursEnd) : 6);
+    ? utcHourToLocalOption(blobQhEnd)
+    : (retentionConfig?.quietHoursEnd != null ? utcHourToLocalOption(retentionConfig.quietHoursEnd) : 6);
   const savedExcluded = blobHasQh ? blobQhExcluded : (retentionConfig?.quietHoursExcludedAccessories ?? NO_EXCLUSIONS);
 
   // Writes branch on the user. Signed in: one grouped four-key write built from the values

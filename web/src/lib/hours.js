@@ -22,6 +22,15 @@ export function localHourToUtc(localHour) {
 }
 
 /**
+ * The whole local hour (0-23) to show in an hour picker for a saved UTC hour: the one that
+ * localHourToUtc() saves back as the same UTC hour. In a whole-hour zone this is
+ * utcHourToLocal(); in a half-hour zone that returns 4.5, which no picker option matches.
+ */
+export function utcHourToLocalOption(utcHour) {
+  return Math.ceil(utcHourToLocal(utcHour)) % 24;
+}
+
+/**
  * Re-index a 24-slot array keyed by UTC hour so slot `h` holds local hour `h`.
  * The API buckets every hourly series in UTC.
  */

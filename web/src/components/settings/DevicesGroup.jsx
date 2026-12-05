@@ -4,7 +4,7 @@ import SettingsRow from './SettingsRow.jsx';
 import Toggle from './Toggle.jsx';
 import { LINK_CLASS, SELECT_CLASS } from './fieldStyles.js';
 import { HOURS_OPTIONS } from './hourOptions.js';
-import { localHourToUtc, utcHourToLocal } from '../../lib/hours.js';
+import { localHourToUtc, utcHourToLocalOption } from '../../lib/hours.js';
 import { useSettingSaver } from '../../hooks/useSettingSaver.js';
 import { useSetting } from '../../hooks/useSetting.js';
 import { useToastsEnabled } from '../../hooks/useToastsEnabled.js';
@@ -48,7 +48,7 @@ export default function DevicesGroup({ setup, onNavigate }) {
     (v) => saveRepair({ enabled: v }),
   );
   const [repairHour, changeRepairHour] = useSetting(
-    repairConfig?.hour != null ? utcHourToLocal(repairConfig.hour) : 3,
+    repairConfig?.hour != null ? utcHourToLocalOption(repairConfig.hour) : 3,
     (v) => saveRepair({ hour: localHourToUtc(v) }),
   );
 
