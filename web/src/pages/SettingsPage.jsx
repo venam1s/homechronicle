@@ -107,6 +107,7 @@ export default function SettingsPage({
         key={item.id}
         role="button"
         tabIndex={0}
+        aria-current={activeSection === item.id ? 'page' : undefined}
         onClick={() => handleNavChange(item.id)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleNavChange(item.id); }}
         className={activeSection === item.id ? NAV_ACTIVE : NAV_INACTIVE}

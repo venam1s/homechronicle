@@ -163,6 +163,14 @@ describe('SettingsPage: rail', () => {
     expect(screen.queryByTestId('about-section')).toBeNull();
   });
 
+  it('marks only the open section as the current page for screen readers', () => {
+    renderPage({ auth: 'admin' });
+    expect(screen.getByRole('button', { name: 'Appearance' })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(screen.getByRole('button', { name: 'General' }));
+    expect(screen.getByRole('button', { name: 'General' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Appearance' })).not.toHaveAttribute('aria-current');
+  });
+
   it.each(['general', 'advanced', 'admin', 'configuration', 'nonsense'])(
     'member holding section %j lands on Appearance with no household control', (section) => {
       renderPage({ auth: 'member', section, onSectionChange: vi.fn() });

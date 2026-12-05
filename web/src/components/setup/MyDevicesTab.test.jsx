@@ -196,9 +196,11 @@ describe('Live Toasts toggle', () => {
       renderTab(setup);
       const btn = screen.getByRole('button', { name: /live toasts/i });
       expect(btn).toHaveTextContent('Live Toasts Off');
+      expect(btn).toHaveAttribute('aria-pressed', 'false');
 
       await user.click(btn);
       await act(() => vi.advanceTimersByTimeAsync(300));
+      expect(btn).toHaveAttribute('aria-pressed', 'true');
 
       expect(setup.saveRetentionMutation.mutateAsync).toHaveBeenCalledTimes(1);
       expect(setup.saveRetentionMutation.mutateAsync).toHaveBeenCalledWith({ liveEventToastsEnabled: true });

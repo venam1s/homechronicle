@@ -311,6 +311,8 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
 
         {/* Live Toasts toggle */}
         <button
+          type="button"
+          aria-pressed={liveToastsOn}
           onClick={() => {
             // Feedback is the button's own On/Off state, plus the household saver's
             // "Setting saved" (or failure toast and revert) when signed out.
