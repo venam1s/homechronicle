@@ -1,13 +1,11 @@
 import SettingsGroup from './SettingsGroup.jsx';
 import SettingsRow from './SettingsRow.jsx';
 import NumberField from './NumberField.jsx';
+import ConfigPending from './ConfigPending.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { usePreference } from '../../hooks/usePreference.js';
 import { useSettingSaver } from '../../hooks/useSettingSaver.js';
 import { useToastsEnabled } from '../../hooks/useToastsEnabled.js';
-
-// Shown in place of a number field until its config loads: never an invented value.
-const LOADING = <span className="text-xs text-hc-muted">Loading…</span>;
 
 const FIELDS = [
   {
@@ -38,7 +36,7 @@ const FIELDS = [
 
 // Signed in, the grouping fields are per-user preferences (PREF-10); signed out, household config.
 export default function TimelineGroup({ setup }) {
-  const { retentionConfig, saveRetentionMutation } = setup;
+  const { retentionConfig, saveRetentionMutation, retentionConfigFailed } = setup;
   const { user } = useAuth();
   const toastsEnabled = useToastsEnabled(setup);
   const saveRetention = useSettingSaver(saveRetentionMutation, { toastsEnabled });
@@ -77,7 +75,7 @@ export default function TimelineGroup({ setup }) {
                 ariaLabel={label}
                 onApply={onApply}
               />
-            ) : LOADING}
+            ) : <ConfigPending failed={retentionConfigFailed} />}
           />
         );
       })}

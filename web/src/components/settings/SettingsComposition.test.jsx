@@ -151,4 +151,63 @@ describe('settings pages under the real providers', () => {
     expect(JSON.parse(puts.at(-1)[1].body).prefs).toMatchObject({ toastsEnabled: false });
     expect(callsTo('PATCH', '/api/setup/retention')).toHaveLength(0);
   });
+  // A config whose first load failed used to show "Loading…" in its fields for good.
+  describe('when the household settings fail to load', () => {
+    const failRetention = () => {
+      fetchJson.mockImplementation(async (url, options) => {
+        if ((options?.method ?? 'GET') === 'GET' && url.endsWith('/api/setup/retention')) {
+          throw new Error('502 Bad Gateway');
+        }
+        return answer(url, options);
+      });
+    };
+
+    it('General says so, in place of a field that loads for ever', async () => {
+      useAuthConfig.mockReturnValue({ authEnabled: false, isLoading: false });
+      useAuth.mockReturnValue({ user: null });
+      failRetention();
+      renderPage(GeneralSection);
+
+      const notice = await screen.findByRole('alert');
+      expect(notice).toHaveTextContent('Some settings could not be loaded.');
+      expect(screen.queryByText('Loading…')).toBeNull();
+      expect(screen.getAllByText('Unavailable').length).toBeGreaterThan(0);
+      expect(screen.queryByRole('spinbutton', { name: 'Retention cutoff' })).toBeNull();
+    });
+
+    it('Try again loads them and clears the notice', async () => {
+      useAuthConfig.mockReturnValue({ authEnabled: false, isLoading: false });
+      useAuth.mockReturnValue({ user: null });
+      failRetention();
+      renderPage(GeneralSection);
+      await screen.findByRole('alert');
+
+      fetchJson.mockImplementation(async (url, options) => answer(url, options));
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByRole('spinbutton', { name: 'Retention cutoff' })).toHaveValue(365);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.queryByText('Unavailable')).toBeNull();
+    });
+
+    it('Preferences says so too when signed out, where its values are the household ones', async () => {
+      useAuthConfig.mockReturnValue({ authEnabled: false, isLoading: false });
+      useAuth.mockReturnValue({ user: null });
+      failRetention();
+      renderPage(PreferencesSection);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Some settings could not be loaded.');
+      expect(screen.queryByText('Loading…')).toBeNull();
+    });
+
+    it('shows no notice while the settings are still loading or once they have loaded', async () => {
+      useAuthConfig.mockReturnValue({ authEnabled: false, isLoading: false });
+      useAuth.mockReturnValue({ user: null });
+      renderPage(GeneralSection);
+
+      expect(screen.queryByRole('alert')).toBeNull();
+      await screen.findByRole('spinbutton', { name: 'Retention cutoff' });
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+  });
 });

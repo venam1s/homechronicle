@@ -56,7 +56,7 @@ export function useSetup() {
     queryFn: () => fetchJson('/api/setup/display-names'),
   });
 
-  const { data: retentionConfig } = useQuery({
+  const { data: retentionConfig, isError: retentionQueryFailed, refetch: refetchRetentionConfig } = useQuery({
     queryKey: ['setup', 'retention'],
     queryFn: () => fetchJson('/api/setup/retention'),
     staleTime: 30_000,
@@ -67,17 +67,29 @@ export function useSetup() {
     queryFn: () => fetchJson('/api/setup/log-level'),
   });
 
-  const { data: repairConfig } = useQuery({
+  const { data: repairConfig, isError: repairQueryFailed, refetch: refetchRepairConfig } = useQuery({
     queryKey: ['setup', 'repair'],
     queryFn: () => fetchJson('/api/setup/repair'),
     refetchInterval: 60_000,
   });
 
-  const { data: alertsConfig } = useQuery({
+  const { data: alertsConfig, isError: alertsQueryFailed, refetch: refetchAlertsConfig } = useQuery({
     queryKey: ['setup', 'alerts'],
     queryFn: () => fetchJson('/api/setup/alerts'),
     refetchInterval: 60_000,
   });
+
+  // A household config that has never loaded and whose last attempt failed. A failed
+  // background refresh of one that did load is not a failure to show: the page still has
+  // the values it loaded.
+  const retentionConfigFailed = retentionQueryFailed && retentionConfig == null;
+  const repairConfigFailed = repairQueryFailed && repairConfig == null;
+  const alertsConfigFailed = alertsQueryFailed && alertsConfig == null;
+  const retryConfigLoad = () => {
+    if (retentionConfigFailed) refetchRetentionConfig();
+    if (repairConfigFailed) refetchRepairConfig();
+    if (alertsConfigFailed) refetchAlertsConfig();
+  };
 
   const {
     data: matterRuntime = null,
@@ -433,6 +445,10 @@ export function useSetup() {
     logLevelConfig,
     repairConfig,
     alertsConfig,
+    retentionConfigFailed,
+    repairConfigFailed,
+    alertsConfigFailed,
+    retryConfigLoad,
     matterRuntime,
     matterRuntimeError,
     matterRuntimeErrorValue,

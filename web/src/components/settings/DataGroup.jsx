@@ -5,6 +5,7 @@ import SettingsGroup from './SettingsGroup.jsx';
 import SettingsRow from './SettingsRow.jsx';
 import Toggle from './Toggle.jsx';
 import NumberField from './NumberField.jsx';
+import ConfigPending from './ConfigPending.jsx';
 import { fetchJson, API_BASE, withApiAuthHeaders } from '../../lib/api.js';
 import { saveBlob } from '../../lib/download.js';
 import { useSettingSaver } from '../../hooks/useSettingSaver.js';
@@ -14,11 +15,8 @@ import { useToastsEnabled } from '../../hooks/useToastsEnabled.js';
 // The saver has already reported a failure with a toast; useSetting has reverted the value.
 const ignore = () => {};
 
-// Shown in place of a number field until its config loads: never an invented value.
-const LOADING = <span className="text-xs text-hc-muted">Loading…</span>;
-
 export default function DataGroup({ setup }) {
-  const { retentionConfig, saveRetentionMutation } = setup;
+  const { retentionConfig, saveRetentionMutation, retentionConfigFailed } = setup;
   const toastsEnabled = useToastsEnabled(setup);
   const saveRetention = useSettingSaver(saveRetentionMutation, { toastsEnabled });
 
@@ -73,7 +71,7 @@ export default function DataGroup({ setup }) {
             warning={retentionWarning}
             onApply={(n) => saveRetention({ retentionDays: n })}
           />
-        ) : LOADING}
+        ) : <ConfigPending failed={retentionConfigFailed} />}
       />
       <SettingsRow
         label="Archive before delete"
@@ -110,7 +108,7 @@ export default function DataGroup({ setup }) {
             ariaLabel="Stale accessory threshold"
             onApply={(n) => saveRetention({ staleThresholdHours: n })}
           />
-        ) : LOADING}
+        ) : <ConfigPending failed={retentionConfigFailed} />}
       />
     </SettingsGroup>
   );

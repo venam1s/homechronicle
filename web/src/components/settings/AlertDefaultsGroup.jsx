@@ -1,16 +1,14 @@
 import SettingsGroup from './SettingsGroup.jsx';
 import SettingsRow from './SettingsRow.jsx';
 import NumberField from './NumberField.jsx';
+import ConfigPending from './ConfigPending.jsx';
 import { LINK_CLASS } from './fieldStyles.js';
 import { useSettingSaver } from '../../hooks/useSettingSaver.js';
 import { useToastsEnabled } from '../../hooks/useToastsEnabled.js';
 
-// Shown in place of a number field until its config loads: never an invented value.
-const LOADING = <span className="text-xs text-hc-muted">Loading…</span>;
-
 // onNavigate, when given, adds a link to the Alerts page, where rules are managed.
 export default function AlertDefaultsGroup({ setup, onNavigate }) {
-  const { alertsConfig, saveAlertsMutation } = setup;
+  const { alertsConfig, saveAlertsMutation, alertsConfigFailed } = setup;
   const toastsEnabled = useToastsEnabled(setup);
   const saveAlerts = useSettingSaver(saveAlertsMutation, { toastsEnabled });
   const loaded = alertsConfig != null;
@@ -30,7 +28,7 @@ export default function AlertDefaultsGroup({ setup, onNavigate }) {
             ariaLabel="Default quiet period"
             onApply={(n) => saveAlerts({ defaultQuietMinutes: n })}
           />
-        ) : LOADING}
+        ) : <ConfigPending failed={alertsConfigFailed} />}
       />
       <SettingsRow
         label="Webhook timeout"
@@ -48,7 +46,7 @@ export default function AlertDefaultsGroup({ setup, onNavigate }) {
             disabled={timeoutFromEnv}
             onApply={(n) => saveAlerts({ webhookTimeoutMs: n })}
           />
-        ) : LOADING}
+        ) : <ConfigPending failed={alertsConfigFailed} />}
       />
       {onNavigate && (
         <div className="px-4 py-3">
