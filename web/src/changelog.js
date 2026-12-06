@@ -10,6 +10,21 @@
  */
 const CHANGELOG = [
   {
+    version: 'v0.7.0',
+    title: 'Settings grouped into You and This home, days counted in your time zone, and switches to hide the date and the Alerts link',
+    items: [
+      'Settings is grouped into You (Appearance, Preferences, Account) and This home (General, Users & email, Advanced). Configuration and its tabs are gone: toasts, Timeline grouping and quiet hours are under Preferences; device, data and alert defaults are under General. No setting was renamed or reset.',
+      'Typed numbers such as retention, thresholds and timeouts have an Apply button beside the field in place of the floating Save button, and lowering retention says what the next sweep will remove before you apply it.',
+      'The dashboard and the device pages count days in your time zone. The house summary and the Today card no longer disagree in the evening, and a device no longer reports more active days than it has been paired for.',
+      'Settings \u203a Appearance has two new switches, Date in top bar and Alerts in menu. Each member has their own setting, and hiding the Alerts link only removes the link: alert rules keep running.',
+      'Members no longer see the household settings they could not change. Live Toasts on Devices \u203a Manage Accessories now works when you are signed in and follows your own notification preference.',
+      'Settings saves are more dependable: two changes made a moment apart are both kept, a change made just before leaving the page is saved, and a setting or preference that cannot be saved says so and returns to its saved value. A settings page that cannot load says so and offers Try again.',
+      'Dashboard: the Quiet Hours panel collapses to one row on a quiet night and grows to fit a busy one, and the weekday and monthly heatmaps line up.',
+      'The repair hour and quiet hours pickers show the right hour in half-hour time zones such as India and Newfoundland.',
+      'Security: dependency updates in the web app and the listener.',
+    ],
+  },
+  {
     version: 'v0.6.0',
     title: 'Temperatures in \u00b0C or \u00b0F, each outlet of a multi-outlet plug as its own device, and Settings in the account menu',
     items: [

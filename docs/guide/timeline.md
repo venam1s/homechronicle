@@ -38,7 +38,7 @@ Episodes are given a title from what happened in them:
 | ***Room* activity** | Everything happened in one room |
 | **Home activity episode** | Anything else |
 
-You can change the grouping windows in **Settings › Configuration › Data management › Timeline**:
+You can change the grouping windows in **Settings › Preferences › Timeline**:
 
 | Setting | Default | Range |
 |---------|---------|-------|
@@ -84,4 +84,4 @@ Hover over an entry and click the mute icon to hide that device from the Timelin
 
 The Timeline shows 50 events per page, with **Previous** and **Next** at the bottom. The first page refreshes every 10 seconds, so new events appear on their own; other pages stay put while you read them.
 
-To get a pop-up for new events while you're elsewhere in the app, turn on [live event toasts](settings.md#toast).
+To get a pop-up for new events while you're elsewhere in the app, turn on [live event toasts](settings.md#notifications).

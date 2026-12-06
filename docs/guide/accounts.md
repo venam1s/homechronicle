@@ -23,7 +23,7 @@ See [Security](security.md) for the session auth model and CSRF protection detai
 
 ![User management panel with member list, invite controls, and role settings](../screenshots/settings-users.png)
 
-Only admins can manage users. From **Settings › Admin › Users**:
+Only admins can manage users. From **Settings › Users & email › Users**:
 
 | Action | Notes |
 |--------|-------|
@@ -42,13 +42,13 @@ Password reset is email-based: choose **Forgot password?** on the sign-in page a
 | View events, timeline, analytics | Yes | Yes |
 | Create/own alert rules (webhook or email) | Yes | Yes |
 | Set email alert recipient | Any address | Own account email only |
-| Settings › Configuration (view; personal quiet hours, Timeline grouping, toasts) | Yes | Yes |
-| Change household settings (auto-scan, scheduled repair, retention, alert defaults) | Yes | No |
+| Settings › Preferences (personal toasts, Timeline grouping, quiet hours) | Yes | Yes |
+| Settings › General (auto-scan, scheduled repair, retention, alert defaults) | Yes | No |
 | Appearance, toast, per-user preferences | Yes | Yes |
-| SMTP configuration (Settings › Admin) | Yes | No |
-| User management (Settings › Admin) | Yes | No |
+| SMTP configuration (Settings › Users & email) | Yes | No |
+| User management (Settings › Users & email) | Yes | No |
 | Pair, unpair and scan for devices | Yes | No |
-| Settings › Configuration › Advanced (log level, Danger Zone) | Yes | No |
+| Settings › Advanced (log level, Danger Zone) | Yes | No |
 
 For alert rule ownership and the email recipient constraint see [Alerts](alerts.md#who-sees-which-rules).
 

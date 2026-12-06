@@ -16,9 +16,9 @@ On desktop (1024 px and wider), the theme button in the top navigation bar cycle
 
 On phones and tablets there is no theme button in the floating navigation — change the theme in **Settings › Appearance**.
 
-## Units
+## Temperature
 
-**Settings › Appearance › Units** switches every temperature you read or type between **Celsius (°C)**, the default, and **Fahrenheit (°F)**. It applies to temperature readings (`CurrentTemperature`) everywhere they appear:
+**Settings › Appearance › Temperature** switches every temperature you read or type between **Celsius (°C)**, the default, and **Fahrenheit (°F)**. It applies to temperature readings (`CurrentTemperature`) everywhere they appear:
 
 - Timeline rows and the dashboard Activity Feed and Sensor Environment panels
 - the device page: current state, history, the characteristic trend chart and the summary table
@@ -29,9 +29,9 @@ On phones and tablets there is no theme button in the floating navigation — ch
 
 Readings are stored in °C regardless of the setting, so changing it never alters your data, and each household member sees temperatures in their own unit. Webhook payloads stay in °C. Thermostat setpoints are not logged today, so the setting only affects sensor readings.
 
-## Date
+## Date in top bar
 
-On wide screens the top bar shows today's date at the right, above the Dashboard and every other page. **Settings › Appearance › Date** switches it between **Show** (the default) and **Hide**. Nothing else in the bar moves; the update link and account menu stay where they are. Phones and tablets use the floating navigation, which has no date, so the setting has no effect there.
+On wide screens the top bar shows today's date at the right, above the Dashboard and every other page. **Settings › Appearance › Date in top bar** switches it between **Show** (the default) and **Hide**. Nothing else in the bar moves; the update link and account menu stay where they are. Phones and tablets use the floating navigation, which has no date, so the setting has no effect there.
 
 ## Alerts in the menu
 

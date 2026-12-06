@@ -121,6 +121,15 @@ Use `.env.example` for a minimal setup, then add only what you need from this re
 | `VITE_API_BASE_URL` | `http://localhost:3001` | web build/dev | Vite dev proxy target / build-time API base. |
 | `VITE_API_TOKEN` | empty | web dev | Adds `x-api-token` from frontend fetch/proxy only in local dev mode. |
 
+## Update Check
+
+The listener checks the project's releases on GitHub and GitLab so **Settings › About** can show whether a newer version exists. Your browser never contacts a third-party site; it asks the listener (`GET /api/updates/latest`).
+
+| Variable | Default | Used by | Description |
+|---|---|---|---|
+| `UPDATE_CHECK_ENABLED` | `true` | listener | Set `false` to turn off the outbound check entirely. |
+| `UPDATE_CHECK_URL` | *(unset: GitHub and GitLab)* | listener | A single releases API to query instead of both. GitHub and GitLab release JSON are both understood. |
+
 ## API Authentication (important)
 
 - With login on (`AUTH_ENABLED=true`, the default), every route except the public sign-in routes, `/api/health` and `/api/updates/latest` needs a session cookie or `API_TOKEN`, including reads. The rest of this section describes login off (`AUTH_ENABLED=false`).

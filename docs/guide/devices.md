@@ -168,7 +168,7 @@ The choice is stored in `listener/data/keep-together.json` (`KEEP_TOGETHER_FILE`
 | **Name** (pencil icon) | Set a display name in place of the name the device reports. It applies everywhere — Timeline, dashboard, alerts and exports, past events included — and clearing it restores the reported name. Homebridge child accessories can be named too (expand the bridge) |
 | **Room** | Assign a room — HomeKit and Matter don't share room names with homechronicle, so you set them here |
 | **Note** | Free-text note shown on the device detail page (PIN, firmware, location, …) |
-| **Bell** | Choose whether this device triggers [live event toasts](settings.md#toast) |
+| **Bell** | Choose whether this device triggers [live event toasts](settings.md#notifications) |
 | **Repair** (wrench icon) | Re-pair a HomeKit device whose pairing has broken |
 
 Each HomeKit device shows a status badge — **Logging**, **Stale**, **Not on network**, or **Needs Repair** (see [Connection status](#connection-status)). **Repair All** at the top repairs every HomeKit device in one go; any it skips are listed so you can repair them one at a time. Changes to names, rooms and notes save as you type, and a reminder at the top says how many devices still have no room.
@@ -299,7 +299,7 @@ Devices that only use other clusters will pair but won't produce events.
 
 The listener can repair broken HomeKit pairings automatically once a day. When enabled, it looks for devices with reconnection errors or that haven't been seen recently, then re-discovers and re-subscribes to each one. Devices whose stored keys were rejected are fully re-paired using the saved PIN; devices without a saved PIN are skipped with a warning.
 
-**From the web UI:** go to **Settings › Configuration › Device Management**, turn on **Scheduled Repair**, and choose the **Repair Hour** (shown in your local time).
+**From the web UI:** go to **Settings › General**, turn on **Scheduled Repair**, and choose the **Repair hour** (shown in your local time).
 
 **From the API:**
 
@@ -357,7 +357,7 @@ Every HomeKit request has a timeout (`HAP_REQUEST_TIMEOUT_MS`, default 30 second
 
 ### Background discovery
 
-By default the listener runs a background mDNS scan every hour to find new devices and update the IP addresses of existing pairings. Turn it off in **Settings › Configuration › Device Management** (**HomeKit auto-scan**), or with:
+By default the listener runs a background mDNS scan every hour to find new devices and update the IP addresses of existing pairings. Turn it off in **Settings › General** (**HomeKit auto-scan**), or with:
 
 ```
 DISCOVERY_SCAN_ENABLED=false
@@ -365,7 +365,7 @@ DISCOVERY_SCAN_ENABLED=false
 
 ## Unpairing
 
-**From the web UI:** go to **Settings › Configuration › Advanced**, open the **Danger Zone**, and use **Remove pairings** (admins only). See [Settings](settings.md#danger-zone).
+**From the web UI:** go to **Settings › Advanced**, open the **Danger Zone**, and use **Remove pairings** (admins only). See [Settings](settings.md#danger-zone).
 
 **From the API:**
 

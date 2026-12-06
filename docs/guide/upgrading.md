@@ -1,6 +1,44 @@
 # Upgrading
 
-This page covers upgrading to **0.6.0**, **0.5.0** and **0.4**, then the general steps for any upgrade. The full list of changes in each release is in the [CHANGELOG](https://github.com/venam1s/homechronicle/blob/main/CHANGELOG.md).
+This page covers upgrading to **0.7.0**, **0.6.0**, **0.5.0** and **0.4**, then the general steps for any upgrade. The full list of changes in each release is in the [CHANGELOG](https://github.com/venam1s/homechronicle/blob/main/CHANGELOG.md).
+
+## Upgrading to 0.7.0
+
+0.7.0 reorganises Settings, counts days in your time zone on the dashboard and the device pages, and adds two Appearance switches. There are no database migrations and no required `.env` changes, and no stored setting was renamed or reset, so going back to 0.6.0 is safe.
+
+### Settings is grouped into You and This home
+
+**Configuration** and its tabs are gone. Every setting is still there, under a section named for who it belongs to:
+
+| Before 0.7.0 | Now |
+|--------------|-----|
+| Configuration › Device Management | **General** (Devices) |
+| Configuration › Data management: retention, archive, stale threshold | **General** (Data) |
+| Configuration › Data management: default quiet period, webhook timeout | **General** (Alerts) |
+| Configuration › Data management: quiet hours, Timeline grouping | **Preferences** |
+| Configuration › Toast | **Preferences** (Notifications) |
+| Configuration › Advanced | **Advanced** |
+| Admin | **Users & email** |
+
+The notes for earlier releases further down this page still use the old names. See [Settings](settings.md).
+
+- **Members no longer see the household settings** (now **General**). They could look at them before but not change them.
+- **Typed numbers need Apply.** Retention, thresholds, timeouts and the Timeline windows show an **Apply** button beside the field in place of the floating Save button. Lowering retention says what the next sweep will remove before you apply it.
+- **Live Toasts on Devices › Manage Accessories follows your own preference** when you're signed in, and the per-accessory bells are shown to admins only, since only an admin can change which accessories are watched.
+
+### Days follow your time zone
+
+The dashboard's "today", the trend chart, week-over-week, the monthly heatmap and a device's daily activity used to count days in UTC, so in the evening the house summary and the Today card disagreed. They now count in your browser's time zone. Numbers for a given day can differ from what 0.6.0 showed for it.
+
+Scripts that call the API: `GET /api/stats/daily` and `GET /api/accessories/:id/detail` take an optional `tz` parameter (an IANA zone such as `America/New_York`; without it they bucket in UTC as before) and now return each `day` as a `YYYY-MM-DD` string instead of a timestamp. See the [API reference](api-reference.md#get-apistatsdaily).
+
+### New Appearance switches
+
+**Date in top bar** and **Alerts in menu** show or hide the date and the Alerts link, for you only. Both default to shown. Hiding the Alerts link stops nothing: rules keep running. See [Appearance](appearance.md).
+
+### Optional new settings
+
+No new environment variables. `EVENTS_EXPORT_RATE_LIMIT_MAX`, `EVENTS_MAX_EXPORT_ROWS` and `HAP_UNREACHABLE_RETRY_MS`, which existed already, are now listed in `.env.example`; see [Environment Variables](environment-variables.md).
 
 ## Upgrading to 0.6.0
 
@@ -44,7 +82,7 @@ If you go back to 0.4.3 afterwards, it runs on the upgraded database, but thresh
 
 ### More HomeKit events
 
-Nine HomeKit characteristic codes were wrong until now. Temperature, contact sensor, ambient light level, color temperature and low-battery events are logged for the first time, and smoke detected, window-covering position, heating/cooling state and active status are logged under their correct names. Expect more events than before and a faster-growing database; adjust `RETENTION_DAYS` if needed (see [Settings › Data management](settings.md#data-management)).
+Nine HomeKit characteristic codes were wrong until now. Temperature, contact sensor, ambient light level, color temperature and low-battery events are logged for the first time, and smoke detected, window-covering position, heating/cooling state and active status are logged under their correct names. Expect more events than before and a faster-growing database; adjust `RETENTION_DAYS` if needed (see [Settings › Data management](settings.md#data)).
 
 ### Event names
 

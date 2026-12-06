@@ -33,20 +33,20 @@ These 15 panels are shown out of the box, in this order.
 | Panel | Description |
 |-------|-------------|
 | **House Summary** | One line about today — see [below](#house-summary) |
-| **Overview** | KPI cards: events today, this week, top device, and top room |
+| **Overview** | KPI cards: events today, this week, top device, and top room. "Today" and every other day on the dashboard is a day in your browser's time zone. |
 | **Where Things Happen** | Room map — see [below](#where-things-happen) |
 | **Today's Rhythm** | Your day as an arc — see [below](#todays-rhythm) |
 | **Daily Activity** | Event-count trend over the selected range |
 | **Events by Hour** | Hourly event distribution across the day (last 30 days, local time) |
 | **Events by Room** | Per-room event counts, highest first, over the selected range |
-| **Quiet Hours** | Accessories that fired during your quiet-hours window (the panel heading reads "Quiet Hours Activity"). Use the exclude button (crossed-out eye) on a row to stop flagging that accessory. |
+| **Quiet Hours** | Accessories that fired during your quiet-hours window (the panel heading reads "Quiet Hours Activity"). Use the exclude button (crossed-out eye) on a row to stop flagging that accessory. The panel collapses to one row when there is nothing to report and grows to fit up to six accessories; a busier night scrolls inside it. |
 | **Live Activity** | The most recent events as they arrive |
 | **Rooms** | Room summary cards with event counts and activity status |
 | **Most Active Devices** | Your busiest accessories, with room and event count |
 | **Weekly Pattern** | Heatmap of activity by day of the week |
 | **Monthly Activity** | Activity heatmap over recent months |
 | **Active Outliers** | Accessories and rooms behaving unusually compared with their own baseline, with hours in your local time |
-| **Stale Devices** | Accessories that have been silent longer than the stale threshold (Settings › Configuration › Data management) |
+| **Stale Devices** | Accessories that have been silent longer than the stale threshold (Settings › General) |
 
 Rows in Live Activity, Quiet Hours, Rooms, Active Outliers and Stale Devices are clickable — they open the matching Timeline view or device page.
 

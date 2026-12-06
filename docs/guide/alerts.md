@@ -70,7 +70,7 @@ Values are stored as the device reports them, for example `1` or `true` for moti
 
 After a rule sends an alert, further matches within its quiet period are not sent. They're recorded in Recent Deliveries as **suppressed** (at most one suppressed entry per quiet period, so a chatty sensor doesn't flood the list). If a delivery **fails**, the rule waits at least 60 seconds before trying again even when its quiet period is 0 (`ALERTS_FAILURE_BACKOFF_MS`).
 
-The per-rule quiet period is not the same as the dashboard's **quiet hours** window (Settings › Configuration › Data management). Quiet hours only flag activity on the dashboard and Timeline; they don't stop or trigger alerts.
+The per-rule quiet period is not the same as the dashboard's **quiet hours** window (Settings › Preferences). Quiet hours only flag activity on the dashboard and Timeline; they don't stop or trigger alerts.
 
 ## Delivery history
 
@@ -103,7 +103,7 @@ Each rule is turned on or off on its own; there's no household-wide alerts switc
 | Rules per user | 25 | `ALERTS_MAX_RULES_PER_USER` |
 | Rules in total | 100 | `ALERTS_MAX_RULES_TOTAL` |
 | Text fields (name, scope value, characteristic, match value) | 200 characters | — |
-| Webhook timeout | 5000 ms | **Settings › Configuration › Data management**, or `ALERTS_WEBHOOK_TIMEOUT_MS` (which wins when set) |
+| Webhook timeout | 5000 ms | **Settings › General**, or `ALERTS_WEBHOOK_TIMEOUT_MS` (which wins when set) |
 
 Creating a rule beyond a cap fails with an error. Deliveries are also sent through a small concurrency pool (`ALERTS_FANOUT_CONCURRENCY`, `ALERTS_MAX_INFLIGHT`), so a burst of events can't overwhelm the listener. See [Environment Variables](environment-variables.md).
 
@@ -174,4 +174,4 @@ See [Security](security.md) for more.
 
 ## Email alerts
 
-Email rules need SMTP configured in **Settings › Admin › Email (SMTP)** — see [Email (SMTP)](email.md). Alert emails use the HomeChronicle email layout, with the rule and event details.
+Email rules need SMTP configured in **Settings › Users & email › Email (SMTP)** — see [Email (SMTP)](email.md). Alert emails use the HomeChronicle email layout, with the rule and event details.

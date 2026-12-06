@@ -140,6 +140,14 @@ The web container can't reach the listener API.
 - With login enabled, make sure you're signed in — every API request needs a session
 - Check browser console for CORS errors — you may need to set `CORS_ALLOWED_ORIGINS`
 
+### Settings says "Some settings could not be loaded"
+
+The page asked the listener for the household settings and got no answer or an error, usually because the listener is restarting or the web container can't reach it (see "502 Bad Gateway from the web UI" above). Fields that depend on them read "Unavailable". Click **Try again** once the listener is back; nothing is lost.
+
+### "Failed to save setting" or "Failed to save your preferences"
+
+The listener rejected the change or could not be reached. The setting returns to its saved value, so what you see is what is stored. A personal preference (theme, palette, toasts, quiet hours) is retried a few times before this appears. If it keeps happening, check the listener is healthy and, with login enabled, that you're still signed in.
+
 ## Database
 
 ### Listener fails to start with database errors
@@ -221,7 +229,7 @@ If `docker compose pull` fails:
 - Check the `error` field in the delivery log
 - By default, private IP targets are allowed (`ALERTS_ALLOW_PRIVATE_TARGETS=true`). Set to `false` to block them. `localhost`, loopback and link-local are always blocked — see [Alerts](alerts.md#target-restrictions)
 - A target that keeps failing is retried at most once a minute (`ALERTS_FAILURE_BACKOFF_MS`)
-- Timeout defaults to 5 seconds. Change it in **Settings › Configuration › Data management**, or with `ALERTS_WEBHOOK_TIMEOUT_MS`, which wins when set
+- Timeout defaults to 5 seconds. Change it in **Settings › General**, or with `ALERTS_WEBHOOK_TIMEOUT_MS`, which wins when set
 
 ## Updates
 

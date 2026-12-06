@@ -8,7 +8,8 @@
  *     via the account menu, or the cog when sign-in is off)
  *   - Twelve palettes x light/dark, driven through the per-user `palette` and
  *     `theme` preferences
- *   - Settings sections About / Admin / Configuration / Appearance / Account
+ *   - Settings sections Appearance / Preferences / Account (You), General /
+ *     Users & email / Advanced (This home) and About
  *
  * Auth: an admin session token is read from $HC_COOKIE_FILE (default
  * /tmp/hc_shot_cookie.txt) and attached as the `hc_session` cookie on every
@@ -473,7 +474,7 @@ async function capturePages(browser, verify) {
     await viewportShot(page, 'settings-about.png');
   });
   await shot('settings-users.png', async () => {
-    await settingsSection(page, 'Admin');
+    await settingsSection(page, 'Users & email');
     await clipShot(page, [cardOf(page, 'Users'), cardOf(page, 'Pending invites')], 'settings-users.png');
   });
   await shot('settings-email-smtp.png', async () => {
@@ -484,13 +485,16 @@ async function capturePages(browser, verify) {
     if (!box) throw new Error('SMTP card not visible');
     await page.screenshot({ path: out('settings-email-smtp.png'), clip: { x: 0, y: Math.max(0, box.y - 32), width: DESKTOP.width, height: Math.min(760, DESKTOP.height - Math.max(0, box.y - 32)) } });
   });
-  await shot('settings-device-management.png', async () => {
-    await settingsSection(page, 'Configuration');
-    await viewportShot(page, 'settings-device-management.png');
+  await shot('settings-general.png', async () => {
+    await settingsSection(page, 'General');
+    await viewportShot(page, 'settings-general.png');
+  });
+  await shot('settings-preferences.png', async () => {
+    await settingsSection(page, 'Preferences');
+    await viewportShot(page, 'settings-preferences.png');
   });
   await shot('settings-advanced.png', async () => {
-    await page.locator('button[role="tab"]', { hasText: 'Advanced' }).first().click({ timeout: 6000 });
-    await page.waitForTimeout(1000);
+    await settingsSection(page, 'Advanced');
     await viewportShot(page, 'settings-advanced.png');
   });
   await shot('settings-appearance.png', async () => {

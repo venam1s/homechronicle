@@ -95,7 +95,7 @@ The Docker Compose setup includes several hardening measures:
 
 Events older than `RETENTION_DAYS` (default 365) are swept daily. Before deletion, expired events are copied to the `event_logs_archive` table.
 
-Toggle archiving in **Settings › Configuration › Data management** (**Archive before delete**), or via the API:
+Toggle archiving in **Settings › General** (**Archive before delete**), or via the API:
 
 ```bash
 curl -X PATCH http://localhost:3001/api/setup/retention \
@@ -110,7 +110,7 @@ When disabled, expired events are permanently deleted.
 
 Quiet hours flag unexpected device activity during a defined window (e.g., 11 PM – 6 AM). Events during quiet hours are highlighted on the dashboard and timeline.
 
-Enable it in **Settings › Configuration › Data management** (**Quiet hours**). When you're signed in, quiet hours are saved per user; the API call below sets the shared household setting used when login is disabled:
+Enable it in **Settings › Preferences** (**Quiet hours**). When you're signed in, quiet hours are saved per user; the API call below sets the shared household setting used when login is disabled:
 
 ```bash
 curl -X PATCH http://localhost:3001/api/setup/retention \
