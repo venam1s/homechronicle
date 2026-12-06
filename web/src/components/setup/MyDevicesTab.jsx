@@ -63,6 +63,12 @@ function summarizeMatterError(raw) {
   return firstLine.length > 140 ? `${firstLine.slice(0, 140)}...` : firstLine;
 }
 
+// One accessory row. Under 640px the status badge and the row's buttons wrap to
+// their own line: beside the name they left it four letters wide, and a long
+// badge ("Not on network") sat on top of the room and note fields.
+const ROW_CLASS = 'flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2';
+const ROW_STATUS_CLASS = 'flex items-center justify-end gap-2 flex-shrink-0 basis-full sm:basis-auto';
+
 export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate }) {
   const {
     paired,
@@ -237,7 +243,9 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
         <CheckCircle size={32} className="mb-3 opacity-40" />
         <p className="font-medium">No accessories yet</p>
         <p className="text-sm mt-1 max-w-xs">
-          Go to the Add Accessories tab to scan for HomeKit accessories or add a Matter accessory.
+          {canManageHome
+            ? 'Go to the Add Accessories tab to scan for HomeKit accessories or add a Matter accessory.'
+            : 'An admin can add accessories from this page.'}
         </p>
       </div>
     );
@@ -264,7 +272,8 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
 
       {/* ── Toolbar ──────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3 justify-end">
-        {paired.length > 0 && (
+        {/* Repairing is admin-only on the server, like scanning and pairing. */}
+        {canManageHome && paired.length > 0 && (
           <div className="flex flex-col gap-1">
             <button
               onClick={handleRepairAll}
@@ -337,7 +346,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
           const roomVal = roomInputs[acc.id] ?? savedRooms[acc.id] ?? '';
           return (
             <div key={acc.id} className="px-4 py-3">
-              <div className="flex items-center gap-3">
+              <div className={ROW_CLASS}>
                 <CheckCircle size={18} className={clsx('flex-shrink-0', deviceStatus[acc.id]?.needsRepair ? 'text-hc-danger-text' : (deviceStatus[acc.id]?.unreachable || deviceStatus[acc.id]?.isStale) ? 'text-hc-warning-text' : 'text-hc-success-text')} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -354,7 +363,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                       />
                       {savedFlash[`name-${acc.id}`] && <Check size={12} className="text-hc-success-text animate-save-flash flex-shrink-0" />}
                     </div>
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-hc-accent-soft text-hc-accent-strong border border-hc-panel-border flex-shrink-0">
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-hc-accent-soft text-hc-accent-stronger border border-hc-panel-border flex-shrink-0">
                       HomeKit
                     </span>
                   </div>
@@ -370,7 +379,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                       onChange={(e) => setRoomInputs((r) => ({ ...r, [acc.id]: e.target.value }))}
                       onBlur={() => onRoomBlurWithFlash(acc.id)}
                       onKeyDown={(e) => e.key === 'Enter' && onRoomBlurWithFlash(acc.id)}
-                      className="text-xs border border-hc-panel-border bg-hc-panel-mid text-hc-fg-strong rounded px-2 py-0.5 w-36 focus:outline-none focus:ring-1 focus:ring-hc-focus-ring placeholder-hc-muted"
+                      className="text-xs border border-hc-panel-border bg-hc-panel-mid text-hc-fg-strong rounded px-2 py-0.5 w-36 max-w-full focus:outline-none focus:ring-1 focus:ring-hc-focus-ring placeholder-hc-muted"
                     />
                     {savedFlash[`room-${acc.id}`] && <Check size={12} className="text-hc-success-text animate-save-flash flex-shrink-0" />}
                   </div>
@@ -384,7 +393,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                         onChange={(e) => setNoteInputs((n) => ({ ...n, [acc.id]: e.target.value }))}
                         onBlur={() => onNoteBlurWithFlash(acc.id)}
                         onKeyDown={(e) => e.key === 'Enter' && onNoteBlurWithFlash(acc.id)}
-                        className="text-xs border border-hc-panel-border bg-hc-panel-mid text-hc-fg-strong rounded px-2 py-0.5 w-48 focus:outline-none focus:ring-1 focus:ring-hc-focus-ring placeholder-hc-muted"
+                        className="text-xs border border-hc-panel-border bg-hc-panel-mid text-hc-fg-strong rounded px-2 py-0.5 w-48 max-w-full focus:outline-none focus:ring-1 focus:ring-hc-focus-ring placeholder-hc-muted"
                    />
                       {savedFlash[`note-${acc.id}`] && <Check size={12} className="text-hc-success-text animate-save-flash flex-shrink-0" />}
                     </div>
@@ -401,7 +410,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                         next.has(acc.id) ? next.delete(acc.id) : next.add(acc.id);
                         return next;
                       })}
-                      className="mt-1.5 flex items-center gap-1 text-xs text-hc-accent-strong hover:text-hc-accent-stronger transition-colors"
+                      className="mt-1.5 flex items-center gap-1 text-xs text-hc-accent-text hover:text-hc-accent-stronger transition-colors"
                     >
                       <ChevronDown
                         size={11}
@@ -412,7 +421,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className={ROW_STATUS_CLASS}>
                     {(() => {
                       const ds = deviceStatus[acc.id];
                       if (ds?.needsRepair) return (
@@ -433,13 +442,15 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                         <span className="text-xs bg-hc-success-bg text-hc-success-text border border-hc-success-border px-2 py-0.5 rounded-full">Logging</span>
                       );
                     })()}
-                    <button
-                      onClick={() => setRepairingDevice({ device: acc, bridgeId: acc.id })}
-                      title="Repair pairing"
-                      className="p-1.5 rounded-lg text-hc-muted hover:text-hc-warning-text hover:bg-hc-warning-bg transition-colors"
-                    >
-                      <Wrench size={14} />
-                    </button>
+                    {canManageHome && (
+                      <button
+                        onClick={() => setRepairingDevice({ device: acc, bridgeId: acc.id })}
+                        title="Repair pairing"
+                        className="p-1.5 rounded-lg text-hc-muted hover:text-hc-warning-text hover:bg-hc-warning-bg transition-colors"
+                      >
+                        <Wrench size={14} />
+                      </button>
+                    )}
                     {showWatchBells && (
                       <button
                         type="button"
@@ -499,7 +510,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
           const errorSummary = summarizeMatterError(nodeStatus?.lastError);
           return (
             <div key={`matter-${nodeId}`} className="px-4 py-3">
-              <div className="flex items-center gap-3">
+              <div className={ROW_CLASS}>
                 <CheckCircle size={18} className={clsx('flex-shrink-0', deviceStatus[nodeId]?.needsRepair ? 'text-hc-danger-text' : deviceStatus[nodeId]?.isStale ? 'text-hc-warning-text' : 'text-hc-success-text')} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -534,7 +545,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                       onChange={(e) => setRoomInputs((r) => ({ ...r, [nodeId]: e.target.value }))}
                       onBlur={() => onRoomBlurWithFlash(nodeId)}
                       onKeyDown={(e) => e.key === 'Enter' && onRoomBlurWithFlash(nodeId)}
-                      className="text-xs border border-hc-panel-border bg-hc-panel-mid text-hc-fg-strong rounded px-2 py-0.5 w-36 focus:outline-none focus:ring-1 focus:ring-hc-focus-ring placeholder-hc-muted"
+                      className="text-xs border border-hc-panel-border bg-hc-panel-mid text-hc-fg-strong rounded px-2 py-0.5 w-36 max-w-full focus:outline-none focus:ring-1 focus:ring-hc-focus-ring placeholder-hc-muted"
                     />
                     {savedFlash[`room-${nodeId}`] && <Check size={12} className="text-hc-success-text animate-save-flash flex-shrink-0" />}
                   </div>
@@ -548,7 +559,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                         onChange={(e) => setNoteInputs((n) => ({ ...n, [nodeId]: e.target.value }))}
                         onBlur={() => onNoteBlurWithFlash(nodeId)}
                         onKeyDown={(e) => e.key === 'Enter' && onNoteBlurWithFlash(nodeId)}
-                        className="text-xs border border-hc-panel-border bg-hc-panel-mid text-hc-fg-strong rounded px-2 py-0.5 w-48 focus:outline-none focus:ring-1 focus:ring-hc-focus-ring placeholder-hc-muted"
+                        className="text-xs border border-hc-panel-border bg-hc-panel-mid text-hc-fg-strong rounded px-2 py-0.5 w-48 max-w-full focus:outline-none focus:ring-1 focus:ring-hc-focus-ring placeholder-hc-muted"
                    />
                       {savedFlash[`note-${nodeId}`] && <Check size={12} className="text-hc-success-text animate-save-flash flex-shrink-0" />}
                     </div>
@@ -576,7 +587,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                             next.has(nodeId) ? next.delete(nodeId) : next.add(nodeId);
                             return next;
                           })}
-                          className="text-[11px] text-hc-accent-strong hover:text-hc-accent-stronger transition-colors"
+                          className="text-[11px] text-hc-accent-text hover:text-hc-accent-stronger transition-colors"
                         >
                           {isErrorExpanded ? 'Hide details' : 'Show details'}
                         </button>
@@ -586,7 +597,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                               void navigator.clipboard.writeText(String(nodeStatus.lastError));
                             }
                           }}
-                          className="text-[11px] text-hc-accent-strong hover:text-hc-accent-stronger transition-colors"
+                          className="text-[11px] text-hc-accent-text hover:text-hc-accent-stronger transition-colors"
                         >
                           Copy diagnostics
                         </button>
@@ -605,7 +616,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                         next.has(nodeId) ? next.delete(nodeId) : next.add(nodeId);
                         return next;
                       })}
-                      className="mt-1.5 flex items-center gap-1 text-xs text-hc-accent-strong hover:text-hc-accent-stronger transition-colors"
+                      className="mt-1.5 flex items-center gap-1 text-xs text-hc-accent-text hover:text-hc-accent-stronger transition-colors"
                     >
                       <ChevronDown
                         size={11}
@@ -616,7 +627,7 @@ export default function MyDevicesTab({ setup, canChangeSplit = false, onNavigate
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className={ROW_STATUS_CLASS}>
                     {(() => {
                       const ds = deviceStatus[nodeId];
                       if (ds?.needsRepair) return (

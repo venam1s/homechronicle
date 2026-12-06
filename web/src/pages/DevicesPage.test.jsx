@@ -6,8 +6,12 @@ vi.mock('../components/AccessoryList.jsx', () => ({ default: () => <div>accessor
 vi.mock('../components/setup/AddDevicesTab.jsx', () => ({ default: () => <div>add devices</div> }));
 vi.mock('../components/setup/MyDevicesTab.jsx', () => ({ default: () => <div>my devices</div> }));
 // The page reads the session to gate admin-only controls; no QueryClientProvider here.
-vi.mock('../hooks/useAuth.js', () => ({ useAuth: () => ({ user: null }) }));
-vi.mock('../hooks/useAuthConfig.js', () => ({ useAuthConfig: () => ({ authEnabled: true }) }));
+// Set per test with signInAs(); the default is an admin.
+const session = { user: { id: 1, role: 'admin' }, authEnabled: true };
+vi.mock('../hooks/useAuth.js', () => ({ useAuth: () => ({ user: session.user }) }));
+vi.mock('../hooks/useAuthConfig.js', () => ({ useAuthConfig: () => ({ authEnabled: session.authEnabled }) }));
+const signInAs = (role) => { session.user = { id: 1, role }; session.authEnabled = true; };
+beforeEach(() => signInAs('admin'));
 
 const legendButton = () => screen.queryByRole('button', { name: 'Legend' });
 
@@ -82,5 +86,29 @@ describe('DevicesPage tab', () => {
     fireEvent.click(tabButton('Manage Accessories'));
     expect(isSelected('Manage Accessories')).toBe(true);
     expect(screen.getByText('my devices')).toBeInTheDocument();
+  });
+});
+
+describe('DevicesPage for a member', () => {
+  // Scanning and pairing are admin-only on the server.
+  it('does not offer Add Accessories', () => {
+    signInAs('member');
+    render(<DevicesPage />);
+    expect(screen.getByRole('button', { name: 'Browse' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Manage Accessories' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add Accessories' })).not.toBeInTheDocument();
+  });
+
+  it('lands on Browse when linked to the Add tab', () => {
+    signInAs('member');
+    render(<DevicesPage tab="add" onTabChange={() => {}} />);
+    expect(screen.getByText('accessory list')).toBeInTheDocument();
+    expect(screen.queryByText('add devices')).not.toBeInTheDocument();
+  });
+
+  it('offers Add Accessories when sign-in is off', () => {
+    session.user = null; session.authEnabled = false;
+    render(<DevicesPage />);
+    expect(screen.getByRole('button', { name: 'Add Accessories' })).toBeInTheDocument();
   });
 });

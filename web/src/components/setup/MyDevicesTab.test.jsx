@@ -317,3 +317,34 @@ describe('MyDevicesTab device status badge', () => {
     expect(screen.queryByText('Stale')).toBeNull();
   });
 });
+
+describe('MyDevicesTab repair controls', () => {
+  // POST /api/setup/repair/:id is admin-only; a member who was shown the
+  // buttons got a 403 on every press.
+  it('hides Repair All and the per-device repair from a member', () => {
+    signInAs('member');
+    renderTab(makeSetup());
+    expect(screen.queryByRole('button', { name: /Repair All/ })).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Repair pairing')).not.toBeInTheDocument();
+  });
+
+  it('shows both to an admin, and with auth off', () => {
+    signInAs('admin');
+    const first = renderTab(makeSetup());
+    expect(screen.getByRole('button', { name: /Repair All/ })).toBeInTheDocument();
+    expect(screen.getAllByTitle('Repair pairing')).toHaveLength(2);
+    first.unmount();
+
+    authOff();
+    renderTab(makeSetup());
+    expect(screen.getByRole('button', { name: /Repair All/ })).toBeInTheDocument();
+  });
+
+  it('tells a member with no accessories to ask an admin, not to open a tab they cannot see', () => {
+    signInAs('member');
+    renderTab(makeSetup({ paired: [] }));
+    expect(screen.getByText('No accessories yet')).toBeInTheDocument();
+    expect(screen.queryByText(/Add Accessories tab/)).not.toBeInTheDocument();
+    expect(screen.getByText(/An admin can add accessories/)).toBeInTheDocument();
+  });
+});
