@@ -116,13 +116,13 @@ export default function FloatingNav({ activePage, onNavigate, scrollRef, onSignO
                     'flex items-center gap-3 w-full rounded-lg px-3 h-[40px] text-sm transition-colors duration-150',
                     FOCUS_RING,
                     isActive
-                      ? 'bg-hc-interactive-hover text-hc-accent-strong font-semibold'
+                      ? 'bg-hc-interactive-hover text-hc-accent-text font-semibold'
                       : 'text-hc-fg hover:bg-hc-interactive',
                   )}
                 >
                   <Icon
                     size={20}
-                    className={clsx(isActive ? 'text-hc-accent-strong' : 'text-hc-muted')}
+                    className={clsx(isActive ? 'text-hc-accent-text' : 'text-hc-muted')}
                   />
                   <span>{label}</span>
                 </button>

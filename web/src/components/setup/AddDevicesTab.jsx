@@ -199,7 +199,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
             </p>
             <button
               onClick={() => setHelpDevice({ name: null, category: null })}
-              className="flex items-center gap-1 mt-1.5 text-xs text-hc-accent-strong hover:text-hc-accent-stronger transition-colors"
+              className="flex items-center gap-1 mt-1.5 text-xs text-hc-accent-text hover:text-hc-accent-stronger transition-colors"
             >
               <HelpCircle size={12} />
               How do I find my PIN?
@@ -240,7 +240,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
           {/* Bulk pair panel */}
           {unpaired.length > 0 && (
             <div className="bg-hc-accent-soft border border-hc-panel-border rounded-lg p-3 space-y-2">
-              <p className="text-xs text-hc-accent-strong">
+              <p className="text-xs text-hc-accent-text">
                 Select accessories and enter a shared PIN, or set PINs individually.
               </p>
               <div className="flex gap-2">
@@ -267,7 +267,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
               </div>
               {bulkProgress && (
                 <div>
-                  <div className="flex justify-between text-xs text-hc-accent-strong mb-1">
+                  <div className="flex justify-between text-xs text-hc-accent-text mb-1">
                     <span>{isBulkPairing ? 'Pairing\u2026' : 'Done'}</span>
                     <span>{bulkProgress.done} / {bulkProgress.total}</span>
                   </div>
@@ -297,7 +297,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
                   <div className="mb-2">
                     <button
                       onClick={() => setAddPairingExpanded((v) => !v)}
-                      className="flex items-center gap-1 text-xs text-hc-accent-strong hover:underline"
+                      className="flex items-center gap-1 text-xs text-hc-accent-text hover:underline"
                     >
                       <ChevronsRight size={12} className={clsx('transition-transform', addPairingExpanded && 'rotate-90')} />
                       Add as Controller (advanced)
@@ -323,7 +323,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
                           {addPairingMutation.isPending ? 'Adding\u2026' : 'Add as Controller'}
                         </button>
                         {addPairingResults?.loading && (
-                          <p className="text-xs text-hc-accent-strong flex items-center gap-1"><Loader size={12} className="animate-spin" /> Discovering and adding pairings\u2026</p>
+                          <p className="text-xs text-hc-accent-text flex items-center gap-1"><Loader size={12} className="animate-spin" /> Discovering and adding pairings\u2026</p>
                         )}
                         {addPairingResults?.error && (
                           <p className="text-xs text-hc-danger-text">{addPairingResults.error}</p>
@@ -343,7 +343,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
               )}
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs text-hc-muted">{unpaired.length} available</span>
-                <button onClick={toggleAll} className="text-xs text-hc-accent-strong hover:underline">
+                <button onClick={toggleAll} className="text-xs text-hc-accent-text hover:underline">
                   {allSelected ? 'Deselect all' : 'Select all'}
                 </button>
               </div>
@@ -374,7 +374,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
                           <div className="font-medium text-hc-fg-strong text-xs truncate">{acc.name}</div>
                           <div className="text-[11px] text-hc-muted">
                             {acc.category === 2
-                              ? <span className="text-hc-accent-strong font-medium">Bridge</span>
+                              ? <span className="text-hc-accent-text font-medium">Bridge</span>
                               : CATEGORY_LABELS[acc.category] ?? 'Unknown'}
                             {acc.pairedElsewhere && (
                               <span className="ml-1.5 inline-flex items-center gap-0.5 text-hc-warning-text font-medium" title="Already paired to another controller (e.g. Apple Home) — pair-setup will be rejected">
@@ -419,7 +419,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => setHelpDevice({ name: acc.name, category: acc.category })}
-                                className="flex items-center gap-0.5 text-[10px] text-hc-muted hover:text-hc-accent-strong transition-colors"
+                                className="flex items-center gap-0.5 text-[10px] text-hc-muted hover:text-hc-accent-text transition-colors"
                               >
                                 <HelpCircle size={9} />
                                 PIN help
@@ -442,7 +442,7 @@ export default function AddDevicesTab({ setup, onSwitchTab }) {
                             Assign a room in{' '}
                             <button
                               onClick={() => onSwitchTab('devices')}
-                              className="text-hc-accent-strong hover:underline"
+                              className="text-hc-accent-text hover:underline"
                             >
                               Manage Accessories
                             </button>
@@ -577,7 +577,7 @@ function MatterCard({
         </p>
         <button
           onClick={onOpenHelp}
-          className="flex items-center gap-1 mt-1.5 text-xs text-hc-accent-strong hover:text-hc-accent-stronger transition-colors"
+          className="flex items-center gap-1 mt-1.5 text-xs text-hc-accent-text hover:text-hc-accent-stronger transition-colors"
         >
           <HelpCircle size={12} />
           How do I pair a Matter accessory?
@@ -696,7 +696,7 @@ function MatterCard({
                         Assign a room in{' '}
                         <button
                           onClick={() => onSwitchTab('devices')}
-                          className="text-hc-accent-strong hover:underline"
+                          className="text-hc-accent-text hover:underline"
                         >
                           Manage Accessories
                         </button>
@@ -740,7 +740,7 @@ function MatterCard({
               Assign a room in{' '}
               <button
                 onClick={() => onSwitchTab('devices')}
-                className="text-hc-accent-strong hover:underline"
+                className="text-hc-accent-text hover:underline"
               >
                 Manage Accessories
               </button>
@@ -782,7 +782,7 @@ function MatterCard({
               onClick={() => { setMatterMode('commission'); setMatterFeedback(null); }}
               className={clsx(
                 'px-2.5 py-1 text-xs rounded transition-colors',
-                matterMode === 'commission' ? 'bg-hc-accent-soft text-hc-accent-strong shadow-sm' : 'text-hc-muted hover:text-hc-fg',
+                matterMode === 'commission' ? 'bg-hc-accent-soft text-hc-accent-stronger shadow-sm' : 'text-hc-muted hover:text-hc-fg',
               )}
             >
               Setup code
@@ -792,7 +792,7 @@ function MatterCard({
               onClick={() => { setMatterMode('import'); setMatterFeedback(null); }}
               className={clsx(
                 'px-2.5 py-1 text-xs rounded transition-colors',
-                matterMode === 'import' ? 'bg-hc-accent-soft text-hc-accent-strong shadow-sm' : 'text-hc-muted hover:text-hc-fg',
+                matterMode === 'import' ? 'bg-hc-accent-soft text-hc-accent-stronger shadow-sm' : 'text-hc-muted hover:text-hc-fg',
               )}
             >
               Import by Node ID

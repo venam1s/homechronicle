@@ -223,7 +223,7 @@ export default function SMTPConfigSection() {
               <button
                 type="button"
                 onClick={() => setChangingPassword(true)}
-                className="text-hc-caption text-hc-accent-strong hover:underline px-3 py-1"
+                className="text-hc-caption text-hc-accent-text hover:underline px-3 py-1"
               >
                 Change
               </button>

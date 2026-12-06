@@ -195,6 +195,35 @@ describe('contrast (PAL-08)', () => {
     }
   });
 
+  // The accent as a FILL only needs 3:1 (above). As TEXT it needs 4.5:1, which
+  // `accent-strong` misses in several light palettes (Porcelain measured 3.94
+  // on a panel), so links and other accent-coloured words use `accent-text`.
+  it.each(PALETTE_IDS)('%s accent text meets WCAG AA on page and panel', (id) => {
+    for (const mode of MODES) {
+      const t = buildTokens(id, mode);
+      expect(contrastRatio(t['accent-text'], t.bg), `${id}.${mode} accent-text/bg`).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(t['accent-text'], t.panel), `${id}.${mode} accent-text/panel`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  // Pills and selected chips put accent-coloured words on the accent's own tint.
+  it.each(PALETTE_IDS)('%s stronger accent meets WCAG AA on the accent tint', (id) => {
+    for (const mode of MODES) {
+      const t = buildTokens(id, mode);
+      expect(contrastRatio(t['accent-stronger'], t['accent-soft']), `${id}.${mode} accent-stronger/accent-soft`).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(t['accent-stronger'], t.panel), `${id}.${mode} accent-stronger/panel`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  // Segmented controls, table headers and quiet buttons put secondary text on
+  // the raised surface, not the panel.
+  it.each(PALETTE_IDS)('%s secondary text meets WCAG AA on the raised surface', (id) => {
+    for (const mode of MODES) {
+      const t = buildTokens(id, mode);
+      expect(contrastRatio(t.muted, t['panel-mid']), `${id}.${mode} muted/panel-mid`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   // Room badges are colour-on-colour, so they need their own check: the badge
   // text must be readable on the badge's own tinted background, in every
   // palette, every mode, all nine slots. This includes the mono ramps, where

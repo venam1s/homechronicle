@@ -203,7 +203,7 @@ export default function DashboardGrid({
                 key={p.id}
                 type="button"
                 onClick={() => onShowPanel(p.id)}
-                className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-hc-panel-border bg-hc-panel text-hc-fg hover:border-hc-accent-strong/40 hover:text-hc-accent-strong transition-colors"
+                className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border border-hc-panel-border bg-hc-panel text-hc-fg hover:border-hc-accent-strong/40 hover:text-hc-accent-text transition-colors"
               >
                 <Plus size={12} />
                 {PANEL_TITLES[p.id]}

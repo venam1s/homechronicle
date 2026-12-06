@@ -86,7 +86,7 @@ export default function HouseSummaryPanel() {
       <h2 className="text-hc-page-title font-semibold text-hc-fg-strong leading-tight truncate">
         {greeting(now.getHours())}
         {topRoom
-          ? <> — <span className="text-hc-accent-strong">{topRoom.room_name || 'an unnamed room'}</span> is doing most of the talking.</>
+          ? <> — <span className="text-hc-accent-text">{topRoom.room_name || 'an unnamed room'}</span> is doing most of the talking.</>
           : ' — the house is quiet.'}
       </h2>
       <p className="text-hc-body text-hc-muted line-clamp-2">

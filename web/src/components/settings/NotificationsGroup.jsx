@@ -145,7 +145,7 @@ export default function NotificationsGroup({ setup, onNavigate }) {
             type="button"
             onClick={showTestToast}
             disabled={dependentsDisabled}
-            className="inline-flex items-center gap-1.5 text-xs text-hc-accent-strong hover:text-hc-accent-stronger disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-hc-accent-text hover:text-hc-accent-stronger disabled:opacity-50 transition-colors"
           >
             <Bell size={12} />
             Show test toast

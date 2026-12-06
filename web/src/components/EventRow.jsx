@@ -100,7 +100,7 @@ export default function EventRow({ event, hoveredCell = null, meta = {}, onMute,
           {onSelectAccessory && event.accessory_id ? (
             <button
               onClick={() => onSelectAccessory(event.accessory_id)}
-              className="text-hc-caption text-hc-muted truncate hover:text-hc-accent-strong hover:underline transition-colors text-left"
+              className="text-hc-caption text-hc-muted truncate hover:text-hc-accent-text hover:underline transition-colors text-left"
             >
               {event.accessory_name}
             </button>

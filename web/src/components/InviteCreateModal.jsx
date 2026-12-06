@@ -115,7 +115,7 @@ export default function InviteCreateModal({ onClose }) {
                   aria-label="Copy invite link"
                   onClick={handleCopy}
                   className={`p-2 rounded-lg border border-hc-panel-border bg-hc-panel hover:bg-hc-panel-hover transition-colors ${
-                    copied ? 'text-hc-success-text' : 'text-hc-muted hover:text-hc-accent-strong'
+                    copied ? 'text-hc-success-text' : 'text-hc-muted hover:text-hc-accent-text'
                   }`}
                 >
                   {copied ? <CheckCheck size={14} /> : <Copy size={14} />}

@@ -270,16 +270,22 @@ export function buildTokens(paletteId, mode) {
   // Several hand-picked `muted` anchors landed at 4.24-4.45 against AA's 4.5;
   // this is what corrects them, and keeps any future palette honest too.
   const surfaces = [bg, panel];
+  const panelMid = raise(panel, 0.05);
   const inkSafe = ensureContrast(ink, surfaces, TEXT_CONTRAST_TARGET);
-  const mutedSafe = ensureContrast(muted, surfaces, TEXT_CONTRAST_TARGET);
+  // Secondary text also sits on the raised surface (segmented controls, table
+  // headers, quiet buttons), where it measured 4.15-4.43 in nine light palettes.
+  const mutedSafe = ensureContrast(muted, [...surfaces, panelMid], TEXT_CONTRAST_TARGET);
   const accentSafe = ensureContrast(accent, surfaces, UI_CONTRAST_TARGET);
+  // The accent as text. `accent-strong` is held to the 3:1 a fill needs, which
+  // left accent-coloured links at 3.94-4.42 in four light palettes.
+  const accentText = ensureContrast(accent, surfaces, TEXT_CONTRAST_TARGET);
 
   const tokens = {
     // -- Surfaces --
     'bg': bg,
     'panel': panel,
     'panel-soft': mix(panel, bg, 0.55),
-    'panel-mid': raise(panel, 0.05),
+    'panel-mid': panelMid,
     'panel-hover': raise(panel, 0.1),
     'panel-border': border,
     'border-strong': raise(border, 0.12),
@@ -297,6 +303,7 @@ export function buildTokens(paletteId, mode) {
     'accent-rgb': toRgbTriplet(accentSafe),
     'accent-soft': softenAccent(isDark ? 0.78 : 0.85),
     'accent-strong': accentSafe,
+    'accent-text': accentText,
     'accent-stronger': isDark ? lighten(accentSafe, 0.18) : darken(accentSafe, 0.18),
     'glow-1': rgba(accentSafe, isDark ? 0.1 : 0.14),
     'glow-2': rgba(ramp[2], isDark ? 0.08 : 0.11),

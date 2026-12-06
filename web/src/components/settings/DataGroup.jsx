@@ -89,7 +89,7 @@ export default function DataGroup({ setup }) {
             type="button"
             onClick={handleDownloadArchive}
             disabled={archiveDownloading}
-            className="inline-flex items-center gap-1.5 text-xs text-hc-accent-strong hover:text-hc-accent-stronger disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-hc-accent-text hover:text-hc-accent-stronger disabled:opacity-50 transition-colors"
           >
             <Download size={12} />
             {archiveDownloading ? 'Downloading…' : `Download archive (${archiveCount.toLocaleString()} events)`}

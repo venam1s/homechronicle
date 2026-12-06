@@ -107,7 +107,7 @@ export default function HeatmapGrid({ data, accent, onHoverCell, onHoverEnd, onC
         <button
           onClick={() => setExpanded((e) => !e)}
           className="text-[10px] mt-1 hover:underline"
-          style={{ color: 'var(--hc-accent-strong)' }}
+          style={{ color: 'var(--hc-accent-text)' }}
         >
           {expanded
             ? 'Show less'

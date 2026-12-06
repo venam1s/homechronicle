@@ -43,7 +43,7 @@ const STEPS = [
               'A setup code will appear — enter it in homechronicle',
             ].map((s, i) => (
               <li key={s} className="flex items-start gap-2">
-                <span className="mt-0.5 text-hc-accent-strong text-xs font-medium">{i + 1}.</span>{s}
+                <span className="mt-0.5 text-hc-accent-text text-xs font-medium">{i + 1}.</span>{s}
               </li>
             ))}
           </ol>

@@ -3,7 +3,7 @@ import { MapPin, FileText, Loader, Pencil } from 'lucide-react';
 import clsx from 'clsx';
 import { fetchJson } from '../../lib/api.js';
 
-const SPLIT_BUTTON_CLASS = 'text-[10px] text-hc-accent-strong hover:underline disabled:opacity-50 disabled:no-underline whitespace-nowrap';
+const SPLIT_BUTTON_CLASS = 'text-[10px] text-hc-accent-text hover:underline disabled:opacity-50 disabled:no-underline whitespace-nowrap';
 
 export default function BridgeChildrenRow({ bridgeId, isExpanded, roomInputs, savedRooms = {}, bridgeRoom = '', onRoomChange, onRoomBlur, noteInputs = {}, savedNotes = {}, onNoteChange, onNoteBlur, displayNameInputs = {}, savedDisplayNames = {}, onDisplayNameChange, onDisplayNameBlur, canChangeSplit = false }) {
   const queryClient = useQueryClient();

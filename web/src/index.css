@@ -20,6 +20,7 @@
   /* Accent tokens */
   --color-hc-accent-soft: var(--hc-accent-soft);
   --color-hc-accent-strong: var(--hc-accent-strong);
+  --color-hc-accent-text: var(--hc-accent-text);
   --color-hc-accent-stronger: var(--hc-accent-stronger);
 
   /* Status tokens */
@@ -91,6 +92,7 @@
     --hc-accent-rgb: 37, 99, 235;
     --hc-accent-soft: #dbeafe;
     --hc-accent-strong: #1d4ed8;
+    --hc-accent-text: #1d4ed8;
     --hc-accent-stronger: #1e40af;
 
     --hc-warning-rgb: 217, 119, 6;

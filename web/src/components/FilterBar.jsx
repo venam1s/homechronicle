@@ -81,7 +81,7 @@ export default function FilterBar({
           <Search size={13} style={{ color: 'rgb(var(--hc-accent-rgb))' }} />
           <span className="text-xs font-semibold" style={{ color: 'var(--hc-accent-stronger)' }}>Search & filters</span>
           {activeCount > 0 && (
-            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full" style={{ color: 'var(--hc-accent-strong)', backgroundColor: 'var(--hc-accent-soft)' }}>
+            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full" style={{ color: 'var(--hc-accent-stronger)', backgroundColor: 'var(--hc-accent-soft)' }}>
               {activeCount} active
             </span>
           )}
@@ -105,7 +105,7 @@ export default function FilterBar({
             Activity heatmap
           </span>
           {hasHeatmapData && (
-            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full" style={{ color: 'var(--hc-accent-strong)', backgroundColor: 'var(--hc-accent-soft)' }}>
+            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full" style={{ color: 'var(--hc-accent-stronger)', backgroundColor: 'var(--hc-accent-soft)' }}>
               Jump view
             </span>
           )}

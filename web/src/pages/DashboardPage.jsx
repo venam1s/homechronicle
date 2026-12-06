@@ -76,7 +76,7 @@ export default function DashboardPage({
                 className={clsx(
                   'text-xs px-2.5 py-1 rounded-md transition-colors',
                   dashboardDays === days
-                    ? 'bg-hc-accent-soft text-hc-accent-strong font-medium'
+                    ? 'bg-hc-accent-soft text-hc-accent-stronger font-medium'
                     : 'text-hc-muted hover:text-hc-fg hover:bg-hc-panel-hover'
                 )}
               >
@@ -90,7 +90,7 @@ export default function DashboardPage({
             className={clsx(
               'flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border transition-colors',
               syncDashboardRanges
-                ? 'bg-hc-accent-soft border-hc-accent-strong/30 text-hc-accent-strong'
+                ? 'bg-hc-accent-soft border-hc-accent-strong/30 text-hc-accent-stronger'
                 : 'bg-hc-panel border-hc-panel-border text-hc-muted hover:text-hc-fg'
             )}
           >

@@ -113,7 +113,7 @@ const STEPS = [
               'On a separate card or sticker sheet included in the box',
             ].map((loc) => (
               <li key={loc} className="flex items-start gap-2">
-                <span className="mt-0.5 text-hc-accent-strong text-xs">▸</span>
+                <span className="mt-0.5 text-hc-accent-text text-xs">▸</span>
                 {loc}
               </li>
             ))}
@@ -220,7 +220,7 @@ const STEPS = [
             'Some brands can also initiate a remote reset that reveals the code',
           ].map((step) => (
             <li key={step} className="flex items-start gap-2">
-              <span className="mt-0.5 text-hc-accent-strong text-xs">▸</span>
+              <span className="mt-0.5 text-hc-accent-text text-xs">▸</span>
               {step}
             </li>
           ))}

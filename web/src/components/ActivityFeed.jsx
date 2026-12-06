@@ -94,11 +94,11 @@ export default function ActivityFeed({ onNavigateToAccessory, onViewAll }) {
         title="Live Activity"
         actions={
           <div className="flex items-center gap-2">
-            <span className="text-hc-caption bg-hc-accent-soft text-hc-accent-strong px-2 py-0.5 rounded-full">
+            <span className="text-hc-caption bg-hc-accent-soft text-hc-accent-stronger px-2 py-0.5 rounded-full">
               {events.length}
             </span>
             {onViewAll && (
-              <button onClick={onViewAll} className="text-hc-caption text-hc-accent-strong hover:underline cursor-pointer">
+              <button onClick={onViewAll} className="text-hc-caption text-hc-accent-text hover:underline cursor-pointer">
                 View all
               </button>
             )}
@@ -133,7 +133,7 @@ export default function ActivityFeed({ onNavigateToAccessory, onViewAll }) {
           <button
             onClick={scrollToBottom}
             className={clsx(
-              'w-full bg-hc-accent-soft text-hc-accent-strong text-hc-caption font-medium',
+              'w-full bg-hc-accent-soft text-hc-accent-stronger text-hc-caption font-medium',
               'px-3 py-1.5 rounded-lg cursor-pointer hover:bg-hc-accent-strong hover:text-hc-on-accent transition-colors'
             )}
           >
