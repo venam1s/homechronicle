@@ -1180,6 +1180,12 @@ Update a rule (partial update, any fields from create). Switching `channel` to `
 
 Delete a rule. Associated deliveries are also deleted. Members can delete their own rules; admins can delete any rule.
 
+### `GET /api/alerts/email-status`
+
+Whether an email rule can be created right now. Any signed-in user can call it; the SMTP settings themselves (`GET /api/setup/smtp`) are admin-only.
+
+**Response:** `{ "enabled": true }` — `false` when SMTP is not configured or its connection test failed.
+
 ### `GET /api/alerts/deliveries`
 
 Delivery log for your rules, newest first.

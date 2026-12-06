@@ -54,14 +54,14 @@ vi.mock('../lib/api.js', () => ({
 // Helper: configure fetchJson to return specific SMTP status for a render
 function mockSmtpUnconfigured() {
   fetchJson.mockImplementation((url) => {
-    if (url === '/api/setup/smtp') return Promise.resolve({ host: null, passwordConfigured: false });
+    if (url === '/api/alerts/email-status') return Promise.resolve({ enabled: false });
     return Promise.resolve({});
   });
 }
 
 function mockSmtpConfigured() {
   fetchJson.mockImplementation((url) => {
-    if (url === '/api/setup/smtp') return Promise.resolve({ host: 'smtp.example.com', passwordConfigured: true });
+    if (url === '/api/alerts/email-status') return Promise.resolve({ enabled: true });
     return Promise.resolve({});
   });
 }
@@ -518,5 +518,32 @@ describe('Alerts temperature unit', () => {
     fireEvent.change(screen.getByLabelText('Match value'), { target: { value: '23.5' } });
     fireEvent.click(screen.getByRole('button', { name: /create rule/i }));
     expect(await postBody()).toMatchObject({ operator: 'equals', matchValue: '23.5' });
+  });
+});
+
+describe('Alerts email channel for a member', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUseAuth.mockReturnValue({
+      user: { id: 2, email: 'member@example.com', role: 'member' },
+      isLoading: false,
+      isError: false,
+    });
+  });
+
+  it('offers Email when the server says email alerts work, though the SMTP settings are admin-only', async () => {
+    fetchJson.mockImplementation((url) => {
+      // What a member really gets: the SMTP settings are refused.
+      if (url === '/api/setup/smtp') return Promise.reject(Object.assign(new Error('Forbidden'), { status: 403 }));
+      if (url === '/api/alerts/email-status') return Promise.resolve({ enabled: true });
+      return Promise.resolve({});
+    });
+    renderAlerts();
+
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: /email/i })).not.toBeDisabled();
+    });
+    expect(screen.queryByText(/Email not configured/)).not.toBeInTheDocument();
+    expect(fetchJson).not.toHaveBeenCalledWith('/api/setup/smtp');
   });
 });

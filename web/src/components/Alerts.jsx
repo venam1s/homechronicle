@@ -77,12 +77,15 @@ export default function Alerts() {
   const [deliveryPage, setDeliveryPage] = useState(1);
 
   const { user } = useAuth();
-  const { data: smtpStatus } = useQuery({
-    queryKey: ['setup', 'smtp'],
-    queryFn: () => fetchJson('/api/setup/smtp'),
+  // Whether an email rule can be created. Asked of the alerts API, which any
+  // member may read; the SMTP settings themselves (/api/setup/smtp) are
+  // admin-only, so reading those made Email look unconfigured to every member.
+  const { data: emailStatus } = useQuery({
+    queryKey: ['alerts', 'email-status'],
+    queryFn: () => fetchJson('/api/alerts/email-status'),
     staleTime: 60_000,
   });
-  const smtpUnconfigured = !Boolean(smtpStatus?.host && smtpStatus?.passwordConfigured);
+  const smtpUnconfigured = emailStatus?.enabled !== true;
   const { data: alertsSettings } = useQuery({
     queryKey: ['setup', 'alerts'],
     queryFn: () => fetchJson('/api/setup/alerts'),

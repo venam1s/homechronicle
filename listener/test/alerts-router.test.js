@@ -731,3 +731,23 @@ test('PATCH /rules/:id accepts a valid change to a threshold rule and still 404s
   const notMine = await invoke(patch, { hcSession: { user_id: 2, role: 'member', email: 'm@test.com' }, params: { id: '8' }, body: { operator: 'below' } });
   assert.equal(notMine.statusCode, 404);
 });
+
+// -- GET /email-status: any signed-in user can learn whether email rules work --
+
+test('GET /email-status tells a member that email alerts are available', async () => {
+  const router = createAlertsRouter({ pool: createMockPool(), isEmailEnabled: () => true });
+  const handler = getRouteHandler(router, 'GET', '/email-status');
+  const { statusCode, jsonBody } = await invoke(handler, {
+    hcSession: { user_id: 2, role: 'member', email: 'member@test.com' },
+  });
+  assert.equal(statusCode, 200);
+  assert.deepEqual(jsonBody, { enabled: true });
+});
+
+test('GET /email-status reports email alerts unavailable when the transport is down', async () => {
+  const router = createAlertsRouter({ pool: createMockPool(), isEmailEnabled: () => false });
+  const handler = getRouteHandler(router, 'GET', '/email-status');
+  const { statusCode, jsonBody } = await invoke(handler, { hcSession: ADMIN_SESSION });
+  assert.equal(statusCode, 200);
+  assert.deepEqual(jsonBody, { enabled: false });
+});

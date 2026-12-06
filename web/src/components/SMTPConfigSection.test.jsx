@@ -419,4 +419,26 @@ describe('SMTPConfigSection', () => {
       expect(screen.getByRole('button', { name: /send test email/i })).toBeDisabled();
     });
   });
+  describe('save refreshes what the Alerts page knows about email', () => {
+    it('marks the email-status query stale after a successful save', async () => {
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } },
+      });
+      // The Alerts page cached "email alerts unavailable" before SMTP was set up.
+      queryClient.setQueryData(['alerts', 'email-status'], { enabled: false });
+      fetchJson
+        .mockResolvedValueOnce({ host: '', port: 587, user: '', from: '', secure: false, passwordConfigured: false, envFields: [] })
+        .mockResolvedValue({});
+
+      render(
+        <QueryClientProvider client={queryClient}><SMTPConfigSection /></QueryClientProvider>,
+      );
+      await userEvent.type(await screen.findByPlaceholderText('smtp.example.com'), 'smtp.example.com');
+      await userEvent.click(screen.getByRole('button', { name: /save settings/i }));
+
+      await waitFor(() =>
+        expect(queryClient.getQueryState(['alerts', 'email-status']).isInvalidated).toBe(true),
+      );
+    });
+  });
 });

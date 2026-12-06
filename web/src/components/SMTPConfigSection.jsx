@@ -76,6 +76,9 @@ export default function SMTPConfigSection() {
       // config — otherwise the "Send test email" button stays disabled and the
       // "not configured" banner persists until a full page reload.
       queryClient.invalidateQueries({ queryKey: ['setup', 'smtp'] });
+      // The Alerts page asks whether email rules can be created; that answer
+      // has just changed.
+      queryClient.invalidateQueries({ queryKey: ['alerts', 'email-status'] });
     },
     onError: () => {
       addToast('Could not save SMTP settings. Try again.', 'error');

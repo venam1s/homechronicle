@@ -660,6 +660,14 @@ export function createAlertsRouter({ pool, isEmailEnabled = () => true, getDefau
     }
   });
 
+  // GET /email-status — whether an email rule can be created right now. Any
+  // signed-in user may ask: the SMTP settings themselves are admin-only
+  // (GET /api/setup/smtp), so without this a member's rule form could not tell
+  // a configured transport from a missing one. Carries no SMTP detail.
+  router.get('/email-status', alertsReadLimiter, (_req, res) => {
+    res.json({ enabled: Boolean(isEmailEnabled()) });
+  });
+
   // GET /deliveries — scoped to deliveries whose rule is owned by the session
   // user (D-05, D-07), or every delivery for a legacy/service-token caller (AUTH-L-2)
   router.get('/deliveries', alertsReadLimiter, async (req, res) => {
