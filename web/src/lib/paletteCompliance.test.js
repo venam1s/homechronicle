@@ -48,6 +48,23 @@ describe('palette compliance', () => {
     expect(offenders).toEqual([]);
   });
 
+  // The accent itself is only held to 3:1 against a surface, and less against
+  // its own tint (Porcelain: 3.36 on a selected range chip). A word on the
+  // accent tint must use accent-stronger, which the palette tests hold to 4.5:1.
+  it('puts accent-coloured words on the accent tint only through accent-stronger', () => {
+    const TINT = /bg-hc-accent-soft(?![\w-])|bg-\[rgba\(var\(--hc-accent-rgb\)/;
+    const WEAK_TEXT = /(?<![\w:-])text-hc-accent-(?:strong|text)(?![\w-])|(?<![\w:-])text-\[rgb\(var\(--hc-accent-rgb\)\)\]/;
+    const offenders = [];
+    for (const file of files) {
+      readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+        // An icon on the tint is a graphic (3:1), not a word: KPI tiles name theirs iconClass.
+        if (/iconClass:/.test(line)) return;
+        if (TINT.test(line) && WEAK_TEXT.test(line)) offenders.push(`${file.replace(SRC + '/', '')}:${i + 1}`);
+      });
+    }
+    expect(offenders).toEqual([]);
+  });
+
   // A hardcoded white foreground was the failure mode the sweep exposed: white
   // on Ink's dark accent measures 2.08:1. An earlier version of this check only
   // looked for `text-white` beside a `bg-hc-*` class, which missed fills set

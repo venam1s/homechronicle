@@ -54,7 +54,7 @@ export default function TopDevices({ forcedDays = null, onDaysChange = null }) {
                 className={clsx(
                   'text-xs px-2 py-0.5 rounded-md transition-colors',
                   days === d
-                    ? 'bg-[rgba(var(--hc-accent-rgb),0.13)] text-[rgb(var(--hc-accent-rgb))] font-medium'
+                    ? 'bg-hc-accent-soft text-hc-accent-stronger font-medium'
                     : 'text-hc-muted hover:text-hc-fg hover:bg-hc-panel-mid'
                 )}
               >
