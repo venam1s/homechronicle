@@ -38,7 +38,7 @@ export default function PasswordStrengthMeter({ password }) {
           />
         ))}
       </div>
-      <p className="text-hc-caption text-hc-muted">{strengthFeedback(password)}</p>
+      <p className="text-xs text-hc-muted">{strengthFeedback(password)}</p>
     </div>
   );
 }

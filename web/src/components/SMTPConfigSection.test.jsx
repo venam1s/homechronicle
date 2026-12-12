@@ -31,6 +31,40 @@ describe('SMTPConfigSection', () => {
     vi.clearAllMocks();
   });
 
+  describe('shared settings row layout', () => {
+    const UNCONFIGURED = { host: '', port: 587, user: '', from: '', secure: false, passwordConfigured: false, envFields: [] };
+
+    it('lays each SMTP field out as a shared settings row', async () => {
+      fetchJson.mockResolvedValueOnce(UNCONFIGURED);
+
+      render(<SMTPConfigSection />, { wrapper: makeWrapper() });
+
+      const host = await screen.findByPlaceholderText('smtp.example.com');
+      expect(host.closest('[data-testid="settings-row"]')).not.toBeNull();
+      // Host, Port, From, Username, Password, Use TLS.
+      expect(screen.getAllByTestId('settings-row')).toHaveLength(6);
+    });
+
+    it('offers Use TLS as a switch and saves its value', async () => {
+      fetchJson.mockResolvedValueOnce(UNCONFIGURED);
+      fetchJson.mockResolvedValue({ ok: true });
+
+      render(<SMTPConfigSection />, { wrapper: makeWrapper() });
+
+      const tls = await screen.findByRole('switch', { name: 'Use TLS' });
+      expect(tls).toHaveAttribute('aria-checked', 'false');
+      await userEvent.click(tls);
+      expect(tls).toHaveAttribute('aria-checked', 'true');
+      await userEvent.click(screen.getByRole('button', { name: /save settings/i }));
+
+      await waitFor(() => {
+        const put = fetchJson.mock.calls.find(([, opts]) => opts?.method === 'PUT');
+        expect(put).toBeTruthy();
+        expect(JSON.parse(put[1].body).secure).toBe(true);
+      });
+    });
+  });
+
   describe('EMAIL-04: password is never pre-filled', () => {
     it('does not render a pre-filled password input when passwordConfigured is true', async () => {
       fetchJson.mockResolvedValueOnce({

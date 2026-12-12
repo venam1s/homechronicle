@@ -77,6 +77,17 @@ describe('ActiveSessionsPanel', () => {
     expect(screen.queryByRole('button', { name: /Revoke Safari on macOS session/i })).toBeNull();
   });
 
+  it('lists each session as a shared settings row, with the bulk sign-out as its own row', async () => {
+    render(<ActiveSessionsPanel />, { wrapper: makeWrapper() });
+
+    expect((await screen.findByText('This device')).closest('[data-testid="settings-row"]')).not.toBeNull();
+    // Three sessions and the "Log out other devices" row.
+    expect(screen.getAllByTestId('settings-row')).toHaveLength(4);
+    expect(
+      screen.getByRole('button', { name: /log out other devices/i }).closest('[data-testid="settings-row"]'),
+    ).not.toBeNull();
+  });
+
   it('renders an enabled revoke button for each non-current session', async () => {
     render(<ActiveSessionsPanel />, { wrapper: makeWrapper() });
 

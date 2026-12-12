@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { FOCUS_RING, INPUT_CLASS } from './fieldStyles.js';
+import { BUTTON_BASE, INPUT_CLASS, PRIMARY_BUTTON_CLASS } from './fieldStyles.js';
 
-const BUTTON_BASE = `text-sm font-medium rounded-lg px-3 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed ${FOCUS_RING}`;
-const APPLY_CLASS = `${BUTTON_BASE} bg-hc-accent-strong hover:bg-hc-accent-stronger text-hc-on-accent`;
+const APPLY_CLASS = PRIMARY_BUTTON_CLASS;
 const CANCEL_CLASS = `${BUTTON_BASE} text-hc-muted hover:text-hc-fg-strong`;
 
 function parseDraft(draft, min, max) {

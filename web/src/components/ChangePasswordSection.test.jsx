@@ -34,6 +34,15 @@ describe('ChangePasswordSection', () => {
     expect(screen.getByLabelText('Confirm new password')).toBeInTheDocument();
   });
 
+  it('lays each password field out as a shared settings row', () => {
+    render(<ChangePasswordSection />, { wrapper: makeWrapper() });
+
+    for (const name of ['Current password', 'New password', 'Confirm new password']) {
+      expect(screen.getByLabelText(name).closest('[data-testid="settings-row"]')).not.toBeNull();
+    }
+    expect(screen.getAllByTestId('settings-row')).toHaveLength(3);
+  });
+
   describe('password mismatch prevents submission', () => {
     it('shows mismatch error and does NOT call fetchJson when passwords differ', async () => {
       render(<ChangePasswordSection />, { wrapper: makeWrapper() });

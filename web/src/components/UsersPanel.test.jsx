@@ -80,6 +80,19 @@ beforeEach(() => {
 // -- Tests --
 
 describe('UsersPanel', () => {
+  it('lists users and pending invites as shared settings rows', () => {
+    useAuth.mockReturnValue({ user: ADMIN_USER });
+    useUsers.mockReturnValue({ data: [ADMIN_USER, MEMBER_USER], isLoading: false });
+    useInvites.mockReturnValue({ data: [PENDING_INVITE], isLoading: false });
+
+    render(<UsersPanel />, { wrapper });
+
+    expect(screen.getByText('Alice').closest('[data-testid="settings-row"]')).not.toBeNull();
+    expect(screen.getByText('Bob').closest('[data-testid="settings-row"]')).not.toBeNull();
+    expect(screen.getByText('dave@example.com').closest('[data-testid="settings-row"]')).not.toBeNull();
+    expect(screen.getAllByTestId('settings-row')).toHaveLength(3);
+  });
+
   describe('user table rendering', () => {
     it('renders user rows for all users', () => {
       useAuth.mockReturnValue({ user: ADMIN_USER });

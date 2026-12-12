@@ -3,10 +3,23 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Eye, EyeOff, Loader2, Send } from 'lucide-react';
 import { fetchJson, API_BASE } from '../lib/api.js';
 import { useToast } from './Toast.jsx';
-import Card from './Card.jsx';
+import SettingsGroup from './settings/SettingsGroup.jsx';
+import SettingsRow from './settings/SettingsRow.jsx';
+import Toggle from './settings/Toggle.jsx';
+import {
+  GROUP_NOTE_CLASS,
+  INPUT_CLASS,
+  LINK_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  TEXT_FIELD_CLASS,
+  TEXT_FIELD_WRAP,
+} from './settings/fieldStyles.js';
 
-const INPUT_CLASS =
-  'text-sm border border-hc-border-strong rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--hc-focus-ring)] bg-hc-panel text-hc-fg-strong';
+// Shown in a row's control slot when the value comes from the environment (D-02).
+function EnvNote() {
+  return <span className="text-xs text-hc-muted italic">Set via environment variable</span>;
+}
 
 /**
  * Admin-only SMTP configuration section.
@@ -123,120 +136,117 @@ export default function SMTPConfigSection() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 size={20} className="animate-spin text-hc-muted" />
-      </div>
+      <SettingsGroup title="Email (SMTP)">
+        <p className={`${GROUP_NOTE_CLASS} flex items-center gap-2`}>
+          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          Loading…
+        </p>
+      </SettingsGroup>
     );
   }
 
-  return (
-    <Card>
-      <Card.Header title="Email (SMTP)" headingLevel={2} />
-      <Card.Body>
-      <div className="space-y-4">
+  const fromEnv = (field) => envFields.includes(field);
 
+  return (
+    <SettingsGroup title="Email (SMTP)">
       {/* SMTP not configured notice */}
       {!isConfigured && (
-        <div className="flex items-start gap-2 p-3 bg-hc-warning-bg border border-hc-warning-border rounded-lg">
-          <AlertCircle size={16} className="text-hc-warning-text shrink-0 mt-0.5" />
-          <p className="text-hc-caption text-hc-warning-text">
-            SMTP is not configured. Invites will only be available as copyable links.
-            Password reset by email will not work until SMTP is set up.
-          </p>
+        <div className="px-4 py-3">
+          <div className="flex items-start gap-2 p-3 bg-hc-warning-bg border border-hc-warning-border rounded-lg">
+            <AlertCircle size={16} className="text-hc-warning-text shrink-0 mt-0.5" />
+            <p className="text-xs text-hc-warning-text">
+              SMTP is not configured. Invites will only be available as copyable links.
+              Password reset by email will not work until SMTP is set up.
+            </p>
+          </div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        {/* Host */}
-        <div className="flex items-center justify-between gap-3">
-          <label className="text-hc-body text-hc-fg shrink-0">Host</label>
-          {envFields.includes('host') ? (
-            <span className="text-hc-caption text-hc-muted italic">Set via environment variable</span>
-          ) : (
-            <input
-              type="text"
-              value={host}
-              onChange={(e) => setHost(e.target.value)}
-              className={`${INPUT_CLASS} w-48`}
-              placeholder="smtp.example.com"
-              autoComplete="off"
-            />
+      <form onSubmit={handleSubmit} className="divide-y divide-hc-panel-border">
+        <SettingsRow
+          label="Host"
+          control={fromEnv('host') ? <EnvNote /> : (
+            <div className={TEXT_FIELD_WRAP}>
+              <input
+                type="text"
+                aria-label="Host"
+                value={host}
+                onChange={(e) => setHost(e.target.value)}
+                className={TEXT_FIELD_CLASS}
+                placeholder="smtp.example.com"
+                autoComplete="off"
+              />
+            </div>
           )}
-        </div>
-
-        {/* Port */}
-        <div className="flex items-center justify-between gap-3">
-          <label className="text-hc-body text-hc-fg shrink-0">Port</label>
-          {envFields.includes('port') ? (
-            <span className="text-hc-caption text-hc-muted italic">Set via environment variable</span>
-          ) : (
+        />
+        <SettingsRow
+          label="Port"
+          description="587 for STARTTLS, 465 for implicit TLS."
+          control={fromEnv('port') ? <EnvNote /> : (
             <input
               type="number"
+              aria-label="Port"
               value={port}
               onChange={(e) => setPort(e.target.value)}
-              className={`${INPUT_CLASS} w-24`}
+              className={INPUT_CLASS}
               placeholder="587"
             />
           )}
-        </div>
-
-        {/* From */}
-        <div className="flex items-center justify-between gap-3">
-          <label className="text-hc-body text-hc-fg shrink-0">From</label>
-          {envFields.includes('from') ? (
-            <span className="text-hc-caption text-hc-muted italic">Set via environment variable</span>
-          ) : (
-            <input
-              type="email"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              className={`${INPUT_CLASS} w-48`}
-              placeholder="noreply@example.com"
-            />
+        />
+        <SettingsRow
+          label="From"
+          description="The address invites, password resets and alert emails are sent from."
+          control={fromEnv('from') ? <EnvNote /> : (
+            <div className={TEXT_FIELD_WRAP}>
+              <input
+                type="email"
+                aria-label="From"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+                className={TEXT_FIELD_CLASS}
+                placeholder="noreply@example.com"
+              />
+            </div>
           )}
-        </div>
-
-        {/* Username */}
-        <div className="flex items-center justify-between gap-3">
-          <label className="text-hc-body text-hc-fg shrink-0">Username</label>
-          {envFields.includes('user') ? (
-            <span className="text-hc-caption text-hc-muted italic">Set via environment variable</span>
-          ) : (
-            <input
-              type="text"
-              value={user}
-              onChange={(e) => setUser(e.target.value)}
-              className={`${INPUT_CLASS} w-48`}
-              autoComplete="off"
-            />
+        />
+        <SettingsRow
+          label="Username"
+          control={fromEnv('user') ? <EnvNote /> : (
+            <div className={TEXT_FIELD_WRAP}>
+              <input
+                type="text"
+                aria-label="Username"
+                value={user}
+                onChange={(e) => setUser(e.target.value)}
+                className={TEXT_FIELD_CLASS}
+                autoComplete="off"
+              />
+            </div>
           )}
-        </div>
-
+        />
         {/* Password — masked field (D-01, EMAIL-04) */}
-        <div className="flex items-center justify-between gap-3">
-          <label className="text-hc-body text-hc-fg shrink-0">Password</label>
-          {envFields.includes('password') ? (
-            <span className="text-hc-caption text-hc-muted italic">Set via environment variable</span>
-          ) : data?.passwordConfigured && !changingPassword ? (
-            <div className="flex items-center gap-2">
-              <span className="text-hc-caption text-hc-muted font-mono">•••• configured</span>
+        <SettingsRow
+          label="Password"
+          control={fromEnv('password') ? <EnvNote /> : data?.passwordConfigured && !changingPassword ? (
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-hc-muted font-mono">•••• configured</span>
               <button
                 type="button"
                 onClick={() => setChangingPassword(true)}
-                className="text-hc-caption text-hc-accent-text hover:underline px-3 py-1"
+                className={LINK_CLASS}
               >
                 Change
               </button>
             </div>
           ) : (
-            <div className="relative w-48">
+            <div className={`relative ${TEXT_FIELD_WRAP}`}>
               <input
                 id="smtp-password"
                 aria-label="Password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={`${INPUT_CLASS} w-full pr-10`}
+                className={`${TEXT_FIELD_CLASS} pr-10`}
                 placeholder="••••••••"
                 autoComplete="new-password"
               />
@@ -244,32 +254,24 @@ export default function SMTPConfigSection() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 p-2 text-hc-muted hover:text-hc-fg"
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-hc-muted hover:text-hc-fg"
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           )}
-        </div>
-
-        {/* TLS/Secure toggle */}
-        <div className="flex items-center justify-between gap-3">
-          <label className="text-hc-body text-hc-fg shrink-0">Use TLS</label>
-          {envFields.includes('secure') ? (
-            <span className="text-hc-caption text-hc-muted italic">Set via environment variable</span>
-          ) : (
-            <input
-              type="checkbox"
-              checked={secure}
-              onChange={(e) => setSecure(e.target.checked)}
-              style={{ accentColor: 'rgb(var(--hc-accent-rgb))' }}
-            />
+        />
+        <SettingsRow
+          label="Use TLS"
+          description="Turn on only for port 465 (implicit TLS). Leave off for STARTTLS on 587."
+          control={fromEnv('secure') ? <EnvNote /> : (
+            <Toggle checked={secure} ariaLabel="Use TLS" onChange={setSecure} />
           )}
-        </div>
+        />
 
-        <div className="flex items-center justify-between pt-1">
-          {/* Send test email button (D-03) */}
-          <div className="space-y-1">
+        <div className="px-4 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Send test email button (D-03) */}
             <button
               type="button"
               disabled={!isConfigured || testMutation.isPending}
@@ -277,34 +279,29 @@ export default function SMTPConfigSection() {
                 setTestEmailError('');
                 testMutation.mutate();
               }}
-              className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-hc-panel-border bg-hc-panel text-hc-body text-hc-muted hover:bg-hc-panel-hover transition-colors${
-                !isConfigured ? ' opacity-40 cursor-not-allowed' : ''
-              }${testMutation.isPending ? ' opacity-80 cursor-not-allowed' : ''}`}
+              className={`${SECONDARY_BUTTON_CLASS} inline-flex items-center gap-2`}
             >
               {testMutation.isPending
                 ? <Loader2 size={14} className="animate-spin" />
                 : <Send size={14} />}
               Send test email
             </button>
-            {testEmailError && (
-              <p className="text-hc-caption text-hc-danger-text">{testEmailError}</p>
-            )}
-          </div>
 
-          {/* Save button */}
-          <button
-            type="submit"
-            disabled={saveMutation.isPending}
-            className="px-4 py-2 rounded-lg bg-hc-accent-strong text-hc-on-accent text-hc-body font-semibold hover:bg-hc-accent-stronger disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            {saveMutation.isPending
-              ? <Loader2 size={16} className="animate-spin" />
-              : 'Save settings'}
-          </button>
+            <button
+              type="submit"
+              disabled={saveMutation.isPending}
+              className={`${PRIMARY_BUTTON_CLASS} inline-flex items-center justify-center`}
+            >
+              {saveMutation.isPending
+                ? <Loader2 size={16} className="animate-spin" />
+                : 'Save settings'}
+            </button>
+          </div>
+          {testEmailError && (
+            <p role="alert" className="text-xs text-hc-danger-text">{testEmailError}</p>
+          )}
         </div>
       </form>
-      </div>
-      </Card.Body>
-    </Card>
+    </SettingsGroup>
   );
 }

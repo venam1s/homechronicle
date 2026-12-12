@@ -4,7 +4,9 @@ import { Loader2, Monitor } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useSessions, useRevokeSession } from '../hooks/useAuth.js';
 import { useToast } from './Toast.jsx';
-import Card from './Card.jsx';
+import SettingsGroup from './settings/SettingsGroup.jsx';
+import SettingsRow from './settings/SettingsRow.jsx';
+import { DANGER_BUTTON_CLASS, GROUP_NOTE_CLASS, SECONDARY_BUTTON_CLASS } from './settings/fieldStyles.js';
 
 // Abbreviate a raw user_agent into a short "Browser on OS" label (SEC-05 / D-02).
 // Rendered as text (React-escaped) — never via dangerouslySetInnerHTML (T-23-XSS).
@@ -92,74 +94,71 @@ export default function ActiveSessionsPanel() {
   }
 
   return (
-    <Card>
-      <Card.Header
-        title="Active Sessions"
-        headingLevel={2}
-        actions={(
-          <button
-            type="button"
-            onClick={handleBulkRevoke}
-            disabled={others.length === 0 || bulkPending}
-            className="w-auto py-2 px-4 rounded-lg border border-hc-panel-border text-hc-body text-hc-fg hover:bg-hc-panel-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-          >
-            {bulkPending ? <Loader2 size={16} className="animate-spin" /> : null}
-            Log out other devices
-          </button>
-        )}
-      />
-      <Card.Body>
-      <div className="space-y-4">
-
-      {isLoading && <p className="text-hc-caption text-hc-muted">Loading sessions…</p>}
-      {isError && <p className="text-hc-caption text-hc-danger-text">Could not load sessions.</p>}
+    <SettingsGroup title="Active Sessions">
+      {isLoading && <p className={GROUP_NOTE_CLASS}>Loading sessions…</p>}
+      {isError && <p className="px-4 py-3 text-xs text-hc-danger-text">Could not load sessions.</p>}
       {!isLoading && !isError && sessions.length === 0 && (
-        <p className="text-hc-caption text-hc-muted">No active sessions.</p>
+        <p className={GROUP_NOTE_CLASS}>No active sessions.</p>
       )}
 
-      <ul className="space-y-2">
-        {sessions.map((s) => {
-          const label = deviceLabel(s.user_agent);
-          const rowPending = pendingSessionId === s.id;
-          return (
-            <li
-              key={s.id}
-              className="flex items-start justify-between gap-4 p-4 rounded-lg border border-hc-panel-border bg-hc-panel"
-            >
-              <div className="min-w-0 space-y-1">
-                <div className="flex items-center gap-2">
-                  <Monitor size={16} className="text-hc-muted shrink-0" />
-                  <span className="text-hc-body font-semibold text-hc-fg-strong">{label}</span>
-                  {s.current && (
-                    <span className="px-2 py-0.5 rounded-full bg-hc-panel-mid text-hc-caption text-hc-fg-strong border border-hc-panel-border">
-                      This device
-                    </span>
-                  )}
-                </div>
-                <p className="text-hc-caption text-hc-muted">IP: {s.ip_address || '—'}</p>
-                <p className="text-hc-caption text-hc-muted">
+      {sessions.map((s) => {
+        const label = deviceLabel(s.user_agent);
+        const rowPending = pendingSessionId === s.id;
+        return (
+          <SettingsRow
+            key={s.id}
+            label={(
+              <span className="flex flex-wrap items-center gap-2">
+                <Monitor size={14} className="text-hc-muted shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+                {s.current && (
+                  <span className="px-2 py-0.5 rounded-full bg-hc-panel-mid text-xs font-normal text-hc-fg-strong border border-hc-panel-border">
+                    This device
+                  </span>
+                )}
+              </span>
+            )}
+            description={(
+              <>
+                <span className="block">IP: {s.ip_address || '—'}</span>
+                <span className="block">
                   Signed in {fmtDate(s.created_at)} · Last active {fmtRelative(s.last_seen_at)} · Expires {fmtDate(s.expires_at)}
-                </p>
-              </div>
+                </span>
+              </>
+            )}
+            control={!s.current && (
+              <button
+                type="button"
+                onClick={() => handleRevoke(s.id)}
+                disabled={rowPending || bulkPending}
+                aria-label={`Revoke ${label} session`}
+                className={`${DANGER_BUTTON_CLASS} inline-flex items-center gap-2`}
+              >
+                {rowPending ? <Loader2 size={14} className="animate-spin" /> : null}
+                Revoke
+              </button>
+            )}
+          />
+        );
+      })}
 
-              {!s.current && (
-                <button
-                  type="button"
-                  onClick={() => handleRevoke(s.id)}
-                  disabled={rowPending || bulkPending}
-                  aria-label={`Revoke ${label} session`}
-                  className="shrink-0 w-auto py-2 px-4 rounded-lg bg-hc-danger-bg text-hc-danger-text text-hc-body font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
-                >
-                  {rowPending ? <Loader2 size={16} className="animate-spin" /> : null}
-                  Revoke
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      </div>
-      </Card.Body>
-    </Card>
+      {sessions.length > 0 && (
+        <SettingsRow
+          label="Other devices"
+          description="Sign out everywhere except this device."
+          control={(
+            <button
+              type="button"
+              onClick={handleBulkRevoke}
+              disabled={others.length === 0 || bulkPending}
+              className={`${SECONDARY_BUTTON_CLASS} inline-flex items-center gap-2`}
+            >
+              {bulkPending ? <Loader2 size={14} className="animate-spin" /> : null}
+              Log out other devices
+            </button>
+          )}
+        />
+      )}
+    </SettingsGroup>
   );
 }

@@ -12,8 +12,15 @@ import {
 } from '../hooks/useUsers.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useToast } from './Toast.jsx';
-import Card from './Card.jsx';
 import InviteCreateModal from './InviteCreateModal.jsx';
+import SettingsGroup from './settings/SettingsGroup.jsx';
+import SettingsRow from './settings/SettingsRow.jsx';
+import { BUTTON_BASE, FOCUS_RING, GROUP_NOTE_CLASS, SECONDARY_BUTTON_CLASS } from './settings/fieldStyles.js';
+
+const BADGE_CLASS = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs border';
+const CONFIRM_DANGER_CLASS = `${BUTTON_BASE} bg-hc-danger-text text-hc-on-danger hover:opacity-90`;
+const ROW_ACTION_CLASS = `text-xs transition-colors ${FOCUS_RING}`;
+const ROW_CONTROLS_CLASS = 'flex flex-wrap items-center gap-2 sm:justify-end';
 
 // -- Helpers --
 
@@ -29,7 +36,7 @@ function RoleBadge({ role }) {
   const isAdmin = role === 'admin';
   return (
     <span
-      className={`inline-flex items-center px-2 py-1 rounded-full text-hc-caption border bg-hc-panel-mid border-hc-panel-border ${
+      className={`${BADGE_CLASS} bg-hc-panel-mid border-hc-panel-border ${
         isAdmin ? 'text-hc-fg-strong font-semibold' : 'text-hc-muted-light font-normal'
       }`}
     >
@@ -42,7 +49,7 @@ function StatusBadge({ status }) {
   const isActive = status === 'active';
   return (
     <span
-      className={`inline-flex items-center px-2 py-1 rounded-full text-hc-caption border ${
+      className={`${BADGE_CLASS} ${
         isActive
           ? 'bg-hc-success-bg text-hc-success-text border-hc-success-border'
           : 'bg-hc-danger-bg text-hc-danger-text border-hc-danger-border'
@@ -50,6 +57,17 @@ function StatusBadge({ status }) {
     >
       {isActive ? 'Active' : 'Disabled'}
     </span>
+  );
+}
+
+// A row's description while it asks for confirmation: the email stays, the
+// question sits under it in body colour.
+function ConfirmText({ email, children }) {
+  return (
+    <>
+      {email && <span className="block truncate">{email}</span>}
+      <span className="block mt-1 text-hc-fg">{children}</span>
+    </>
   );
 }
 
@@ -75,7 +93,14 @@ function UserRow({ user, currentUser, isLastAdmin, onExpand, expanded }) {
 
   const [confirmAction, setConfirmAction] = useState(null); // 'disable' | 'remove'
 
-  const rowBg = isCurrent ? 'bg-hc-panel-mid/40' : '';
+  // Without a display name the label already is the email: don't print it twice.
+  const emailLine = user.name ? user.email : null;
+  const nameLabel = (
+    <span className="flex flex-wrap items-center gap-2">
+      <span className="truncate">{user.name || user.email}</span>
+      {isCurrent && <span className="text-xs font-normal text-hc-muted">You</span>}
+    </span>
+  );
 
   function handleRoleChange() {
     const newRole = user.role === 'admin' ? 'member' : 'admin';
@@ -90,165 +115,149 @@ function UserRow({ user, currentUser, isLastAdmin, onExpand, expanded }) {
 
   if (confirmAction === 'disable') {
     return (
-      <div className={`px-4 py-3 flex items-center gap-4 border-b border-hc-panel-border last:border-b-0 ${rowBg}`}>
-        <div className="flex-1 min-w-0">
-          <p className="text-hc-body font-semibold text-hc-fg-strong truncate">{user.name || user.email}</p>
-          <p className="text-hc-caption text-hc-muted truncate">{user.email}</p>
-        </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <span className="text-hc-caption text-hc-muted">
+      <SettingsRow
+        label={nameLabel}
+        description={(
+          <ConfirmText email={emailLine}>
             Disable this user? They won&apos;t be able to sign in and their active sessions will end.
-          </span>
-          <button
-            onClick={() => { disableMutation.mutate(user.id); setConfirmAction(null); onExpand(null); }}
-            disabled={disableMutation.isPending}
-            className="text-xs px-2 py-1 bg-hc-danger-text text-hc-on-danger rounded hover:bg-hc-danger-text disabled:opacity-50 transition-colors"
-          >
-            Yes, disable
-          </button>
-          <button
-            onClick={() => setConfirmAction(null)}
-            className="text-xs px-2 py-1 bg-hc-panel-mid text-hc-muted-light rounded hover:bg-hc-panel-mid transition-colors"
-          >
-            Keep user
-          </button>
-        </div>
-      </div>
+          </ConfirmText>
+        )}
+        control={(
+          <div className={ROW_CONTROLS_CLASS}>
+            <button
+              type="button"
+              onClick={() => { disableMutation.mutate(user.id); setConfirmAction(null); onExpand(null); }}
+              disabled={disableMutation.isPending}
+              className={CONFIRM_DANGER_CLASS}
+            >
+              Yes, disable
+            </button>
+            <button type="button" onClick={() => setConfirmAction(null)} className={SECONDARY_BUTTON_CLASS}>
+              Keep user
+            </button>
+          </div>
+        )}
+      />
     );
   }
 
   if (confirmAction === 'remove') {
     return (
-      <div className={`px-4 py-3 flex items-center gap-4 border-b border-hc-panel-border last:border-b-0 ${rowBg}`}>
-        <div className="flex-1 min-w-0">
-          <p className="text-hc-body font-semibold text-hc-fg-strong truncate">{user.name || user.email}</p>
-          <p className="text-hc-caption text-hc-muted truncate">{user.email}</p>
-        </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <span className="text-hc-caption text-hc-muted">
+      <SettingsRow
+        label={nameLabel}
+        description={(
+          <ConfirmText email={emailLine}>
             Permanently remove this user? This cannot be undone.
-          </span>
-          <button
-            onClick={() => { removeMutation.mutate(user.id); setConfirmAction(null); onExpand(null); }}
-            disabled={removeMutation.isPending}
-            className="text-xs px-2 py-1 bg-hc-danger-text text-hc-on-danger rounded hover:bg-hc-danger-text disabled:opacity-50 transition-colors"
-          >
-            Yes, remove
-          </button>
-          <button
-            onClick={() => setConfirmAction(null)}
-            className="text-xs px-2 py-1 bg-hc-panel-mid text-hc-muted-light rounded hover:bg-hc-panel-mid transition-colors"
-          >
-            Keep user
-          </button>
-        </div>
-      </div>
+          </ConfirmText>
+        )}
+        control={(
+          <div className={ROW_CONTROLS_CLASS}>
+            <button
+              type="button"
+              onClick={() => { removeMutation.mutate(user.id); setConfirmAction(null); onExpand(null); }}
+              disabled={removeMutation.isPending}
+              className={CONFIRM_DANGER_CLASS}
+            >
+              Yes, remove
+            </button>
+            <button type="button" onClick={() => setConfirmAction(null)} className={SECONDARY_BUTTON_CLASS}>
+              Keep user
+            </button>
+          </div>
+        )}
+      />
     );
   }
 
   return (
-    <div className={`px-4 py-3 flex items-center gap-4 border-b border-hc-panel-border last:border-b-0 ${rowBg}`}>
-      <div className="flex-1 min-w-0">
-        <p className="text-hc-body font-semibold text-hc-fg-strong truncate">{user.name || user.email}</p>
-        <p className="text-hc-caption text-hc-muted truncate">{user.email}</p>
-      </div>
-      <RoleBadge role={user.role} />
-      <StatusBadge status={user.status} />
-      <div className="flex-shrink-0">
-        {!expanded ? (
-          <button
-            aria-label="User actions"
-            onClick={() => onExpand(user.id)}
-            className="p-1 rounded text-hc-muted hover:text-hc-fg hover:bg-hc-panel-hover transition-colors"
-          >
-            <MoreHorizontal size={16} />
-          </button>
-        ) : (
-          <div className="flex items-center gap-2">
-            {/* Change role */}
-            {roleChangeGuardLastAdmin ? (
+    <SettingsRow
+      label={nameLabel}
+      description={emailLine && <span className="block truncate">{emailLine}</span>}
+      control={(
+        <div className={ROW_CONTROLS_CLASS}>
+          <RoleBadge role={user.role} />
+          <StatusBadge status={user.status} />
+          {!expanded ? (
+            <button
+              type="button"
+              aria-label="User actions"
+              onClick={() => onExpand(user.id)}
+              className={`p-1 rounded text-hc-muted hover:text-hc-fg hover:bg-hc-panel-hover transition-colors ${FOCUS_RING}`}
+            >
+              <MoreHorizontal size={16} />
+            </button>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Change role */}
               <button
-                disabled
-                title="Cannot demote the only admin. Promote another user first."
-                className="text-hc-caption text-hc-muted opacity-40 cursor-not-allowed"
+                type="button"
+                onClick={roleChangeGuardLastAdmin ? undefined : handleRoleChange}
+                disabled={roleChangeGuardLastAdmin || setRoleMutation.isPending}
+                title={roleChangeGuardLastAdmin ? 'Cannot demote the only admin. Promote another user first.' : undefined}
+                className={`${ROW_ACTION_CLASS} text-hc-muted hover:text-hc-fg disabled:opacity-40 disabled:cursor-not-allowed`}
               >
                 {user.role === 'admin' ? 'Make member' : 'Make admin'}
               </button>
-            ) : (
-              <button
-                onClick={handleRoleChange}
-                disabled={setRoleMutation.isPending}
-                className="text-hc-caption text-hc-muted hover:text-hc-fg disabled:opacity-50 transition-colors"
-              >
-                {user.role === 'admin' ? 'Make member' : 'Make admin'}
-              </button>
-            )}
 
-            {/* Disable / Enable */}
-            {user.status === 'active' ? (
-              (disableGuardSelf || disableGuardLastAdmin) ? (
+              {/* Disable / Enable */}
+              {user.status === 'active' ? (
                 <button
-                  disabled
+                  type="button"
+                  onClick={() => setConfirmAction('disable')}
+                  disabled={disableGuardSelf || disableGuardLastAdmin}
                   title={
                     disableGuardSelf
                       ? 'You cannot disable your own account.'
-                      : 'Cannot disable the only admin. Promote another user first.'
+                      : disableGuardLastAdmin
+                        ? 'Cannot disable the only admin. Promote another user first.'
+                        : undefined
                   }
-                  className="text-hc-caption text-hc-warning-text opacity-40 cursor-not-allowed"
+                  className={`${ROW_ACTION_CLASS} text-hc-warning-text hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline`}
                 >
                   Disable
                 </button>
               ) : (
                 <button
-                  onClick={() => setConfirmAction('disable')}
-                  className="text-hc-caption text-hc-warning-text hover:text-hc-warning-text transition-colors"
+                  type="button"
+                  onClick={handleEnable}
+                  disabled={enableMutation.isPending}
+                  className={`${ROW_ACTION_CLASS} text-hc-muted hover:text-hc-fg disabled:opacity-50`}
                 >
-                  Disable
+                  Enable
                 </button>
-              )
-            ) : (
-              <button
-                onClick={handleEnable}
-                disabled={enableMutation.isPending}
-                className="text-hc-caption text-hc-muted hover:text-hc-fg disabled:opacity-50 transition-colors"
-              >
-                Enable
-              </button>
-            )}
+              )}
 
-            {/* Remove */}
-            {(removeGuardSelf || removeGuardLastAdmin) ? (
+              {/* Remove */}
               <button
-                disabled
+                type="button"
+                onClick={() => setConfirmAction('remove')}
+                disabled={removeGuardSelf || removeGuardLastAdmin}
                 title={
                   removeGuardSelf
                     ? 'You cannot remove your own account.'
-                    : 'Cannot remove the only admin. Promote another user first.'
+                    : removeGuardLastAdmin
+                      ? 'Cannot remove the only admin. Promote another user first.'
+                      : undefined
                 }
-                className="text-hc-caption text-hc-danger-text opacity-40 cursor-not-allowed"
+                className={`${ROW_ACTION_CLASS} text-hc-danger-text hover:underline disabled:opacity-40 disabled:cursor-not-allowed disabled:no-underline`}
               >
                 Remove
               </button>
-            ) : (
-              <button
-                onClick={() => setConfirmAction('remove')}
-                className="text-hc-caption text-hc-danger-text hover:text-hc-danger-text transition-colors"
-              >
-                Remove
-              </button>
-            )}
 
-            {/* Collapse */}
-            <button
-              onClick={() => onExpand(null)}
-              className="text-hc-caption text-hc-muted hover:text-hc-fg transition-colors"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+              {/* Collapse */}
+              <button
+                type="button"
+                aria-label="Close user actions"
+                onClick={() => onExpand(null)}
+                className={`${ROW_ACTION_CLASS} text-hc-muted hover:text-hc-fg`}
+              >
+                ✕
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    />
   );
 }
 
@@ -271,51 +280,53 @@ function InviteRow({ invite }) {
 
   if (confirmRevoke) {
     return (
-      <div className="px-4 py-3 flex items-center gap-4 border-b border-hc-panel-border last:border-b-0">
-        <span className="flex-1 text-hc-body text-hc-fg truncate">{invite.email}</span>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <span className="text-hc-caption text-hc-muted">Revoke this invite?</span>
-          <button
-            onClick={() => { revokeMutation.mutate(invite.id); setConfirmRevoke(false); }}
-            disabled={revokeMutation.isPending}
-            className="text-xs px-2 py-1 bg-hc-danger-text text-hc-on-danger rounded hover:bg-hc-danger-text disabled:opacity-50 transition-colors"
-          >
-            Yes, revoke
-          </button>
-          <button
-            onClick={() => setConfirmRevoke(false)}
-            className="text-xs px-2 py-1 bg-hc-panel-mid text-hc-muted-light rounded hover:bg-hc-panel-mid transition-colors"
-          >
-            Keep invite
-          </button>
-        </div>
-      </div>
+      <SettingsRow
+        label={<span className="block truncate">{invite.email}</span>}
+        description={<ConfirmText>Revoke this invite?</ConfirmText>}
+        control={(
+          <div className={ROW_CONTROLS_CLASS}>
+            <button
+              type="button"
+              onClick={() => { revokeMutation.mutate(invite.id); setConfirmRevoke(false); }}
+              disabled={revokeMutation.isPending}
+              className={CONFIRM_DANGER_CLASS}
+            >
+              Yes, revoke
+            </button>
+            <button type="button" onClick={() => setConfirmRevoke(false)} className={SECONDARY_BUTTON_CLASS}>
+              Keep invite
+            </button>
+          </div>
+        )}
+      />
     );
   }
 
   return (
-    <div className="px-4 py-3 flex items-center gap-4 border-b border-hc-panel-border last:border-b-0">
-      <span className="flex-1 text-hc-body text-hc-fg truncate">{invite.email}</span>
-      <RoleBadge role={invite.role} />
-      <span className={`text-hc-caption ${isExpired ? 'text-hc-warning-text' : 'text-hc-muted'}`}>
-        {expiryText}
-      </span>
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <button
-          onClick={handleResend}
-          disabled={resendMutation.isPending}
-          className="text-hc-caption text-hc-muted hover:text-hc-fg disabled:opacity-50 transition-colors"
-        >
-          Resend
-        </button>
-        <button
-          onClick={() => setConfirmRevoke(true)}
-          className="text-hc-caption text-hc-danger-text hover:text-hc-danger-text transition-colors"
-        >
-          Revoke
-        </button>
-      </div>
-    </div>
+    <SettingsRow
+      label={<span className="block truncate">{invite.email}</span>}
+      description={<span className={isExpired ? 'text-hc-warning-text' : undefined}>{expiryText}</span>}
+      control={(
+        <div className={ROW_CONTROLS_CLASS}>
+          <RoleBadge role={invite.role} />
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={resendMutation.isPending}
+            className={`${ROW_ACTION_CLASS} text-hc-muted hover:text-hc-fg disabled:opacity-50`}
+          >
+            Resend
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmRevoke(true)}
+            className={`${ROW_ACTION_CLASS} text-hc-danger-text hover:underline`}
+          >
+            Revoke
+          </button>
+        </div>
+      )}
+    />
   );
 }
 
@@ -338,74 +349,54 @@ export default function UsersPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Users */}
-      <Card>
-        <Card.Header
-          title="Users"
-          headingLevel={2}
-          actions={(
-            <button
-              onClick={() => setShowInviteModal(true)}
-              className="inline-flex items-center gap-2 px-3 py-1 bg-hc-accent-strong text-hc-on-accent text-hc-caption font-semibold rounded-lg hover:bg-hc-accent-stronger transition-colors"
-            >
-              <UserPlus size={14} />
-              Invite user
-            </button>
-          )}
-        />
-        <Card.Body>
-          {/* Table header */}
-          <div className="px-4 py-2 bg-hc-panel-mid border-b border-hc-panel-border flex items-center gap-4">
-            <span className="flex-1 text-hc-caption font-semibold uppercase tracking-wide text-hc-muted">
-              Name / Email
-            </span>
-            <span className="text-hc-caption font-semibold uppercase tracking-wide text-hc-muted">Role</span>
-            <span className="text-hc-caption font-semibold uppercase tracking-wide text-hc-muted">Status</span>
-            <span className="text-hc-caption font-semibold uppercase tracking-wide text-hc-muted">Actions</span>
-          </div>
+      <SettingsGroup
+        title="Users"
+        actions={(
+          <button
+            type="button"
+            onClick={() => setShowInviteModal(true)}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-hc-accent-strong text-hc-on-accent hover:bg-hc-accent-stronger transition-colors ${FOCUS_RING}`}
+          >
+            <UserPlus size={14} aria-hidden="true" />
+            Invite user
+          </button>
+        )}
+      >
+        {usersLoading ? (
+          <p className={GROUP_NOTE_CLASS}>Loading…</p>
+        ) : users.length === 0 ? (
+          <p className={GROUP_NOTE_CLASS}>
+            No other users yet. Use &apos;Invite user&apos; to add household members.
+          </p>
+        ) : (
+          users.map((user) => {
+            const isLastAdmin =
+              user.role === 'admin' && user.status === 'active' && activeAdminCount <= 1;
+            return (
+              <UserRow
+                key={user.id}
+                user={user}
+                currentUser={currentUser}
+                isLastAdmin={isLastAdmin}
+                expanded={expandedUserId === user.id}
+                onExpand={handleExpand}
+              />
+            );
+          })
+        )}
+      </SettingsGroup>
 
-          {usersLoading ? (
-            <div className="px-4 py-8 text-center text-hc-caption text-hc-muted">Loading...</div>
-          ) : users.length === 0 ? (
-            <div className="px-4 py-8 text-center text-hc-caption text-hc-muted italic">
-              No other users yet. Use &apos;Invite user&apos; to add household members.
-            </div>
-          ) : (
-            users.map((user) => {
-              const isLastAdmin =
-                user.role === 'admin' && user.status === 'active' && activeAdminCount <= 1;
-              return (
-                <UserRow
-                  key={user.id}
-                  user={user}
-                  currentUser={currentUser}
-                  isLastAdmin={isLastAdmin}
-                  expanded={expandedUserId === user.id}
-                  onExpand={handleExpand}
-                />
-              );
-            })
-          )}
-        </Card.Body>
-      </Card>
-
-      {/* Pending invites */}
-      <Card>
-        <Card.Header title="Pending invites" />
-        <Card.Body>
-          {invitesLoading ? (
-            <div className="px-4 py-6 text-center text-hc-caption text-hc-muted">Loading...</div>
-          ) : invites.length === 0 ? (
-            <div className="px-4 py-6 text-center text-hc-caption text-hc-muted italic">
-              No pending invites.
-            </div>
-          ) : (
-            invites.map((invite) => (
-              <InviteRow key={invite.id} invite={invite} />
-            ))
-          )}
-        </Card.Body>
-      </Card>
+      <SettingsGroup title="Pending invites">
+        {invitesLoading ? (
+          <p className={GROUP_NOTE_CLASS}>Loading…</p>
+        ) : invites.length === 0 ? (
+          <p className={GROUP_NOTE_CLASS}>No pending invites.</p>
+        ) : (
+          invites.map((invite) => (
+            <InviteRow key={invite.id} invite={invite} />
+          ))
+        )}
+      </SettingsGroup>
 
       {/* Invite modal */}
       {showInviteModal && (
