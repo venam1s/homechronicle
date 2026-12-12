@@ -174,4 +174,4 @@ See [Security](security.md) for more.
 
 ## Email alerts
 
-Email rules need SMTP configured in **Settings › Users & email › Email (SMTP)** — see [Email (SMTP)](email.md). Alert emails use the HomeChronicle email layout, with the rule and event details.
+Email rules need SMTP configured in **Settings › Users & email › Email (SMTP)** — see [Email (SMTP)](email.md). Once an admin has set it up and the mail server can be reached, members can choose **Email** too; until then the option is greyed out with "Email not configured". Alert emails use the HomeChronicle email layout, with the rule and event details.

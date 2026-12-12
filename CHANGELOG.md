@@ -4,6 +4,32 @@ All notable changes to homechronicle are documented in this file.
 
 While a version is in beta, its section is headed `## [X.Y.Z] — Unreleased` and grows as changes land on `main`. Every beta tag publishes that section as it stands, behind a generated header, so beta notes are cumulative since the last stable release. Its `### Beta notes` subsection records what each beta changed and what to know before going back; it is dropped at GA, when the heading gets its date.
 
+## [0.7.1] — 2026-12-12
+
+Fixes for members, phones and the lighter palettes found in a review of 0.7.0, and the last two Settings sections move onto the shared row layout.
+
+### Upgrade notes
+- **No database migrations** and no `.env` changes. Going back to 0.7.0 is safe.
+- **API:** new `GET /api/alerts/email-status` returns `{ "enabled": true }` or `{ "enabled": false }` to any signed-in user. It says whether an email alert rule can be created right now and carries no SMTP detail. Nothing else changed.
+
+### Changed
+- **Settings › Users & email** and **Settings › Account** use the same row layout and text sizes as the rest of Settings. **Use TLS** is a switch, and **Log out other devices** has its own row under the session list. Nothing was renamed or moved.
+- The **Email** option on an alert rule follows the mail server connection, not the saved SMTP settings: it is offered when the server could be reached, which is also when the listener accepts an email rule.
+
+### Fixed
+- A member could not choose **Email** for an alert rule even with SMTP set up: the form said "Email not configured" because it read settings only an admin may see. Members can now pick Email whenever email is working.
+- A member's Devices page offered **Add Accessories**, **Repair All** and the per-device repair, which only an admin can use; pressing them answered "Forbidden". Members no longer see them.
+- **Devices › Manage Accessories** on a phone cut device names to a few letters, and a long status badge such as "Not on network" sat on top of the room and note fields. The status and the row's buttons now take their own line.
+- Contrast: accent-coloured links (for example **View all**, **Change**, **Manage accessories**) measured 3.9–4.4:1 in the Porcelain, Harvest, Almanac and Tide light palettes and in Dusk dark, unselected options in a segmented switch 4.2–4.4:1 in nine light palettes, and the selected range chip on **Most Active Devices** 3.4:1. Text on every page now meets 4.5:1 in all twelve palettes, light and dark.
+- A user with no display name was listed with their email twice under **Settings › Users & email**.
+
+### Docs
+- The API reference documents `GET /api/alerts/email-status`; Accounts, Devices and Alerts say which device actions are admin-only and that members can use email alerts once an admin has set up SMTP.
+
+### Internal
+- New `--hc-accent-text` palette token (the accent held to 4.5:1 against page and panel); `--hc-muted` is also held to 4.5:1 on the raised surface. A compliance test keeps accent-coloured words on the accent tint on `accent-stronger`.
+- Buttons and text fields in Settings share their styles from `settings/fieldStyles.js`.
+
 ## [0.7.0] — 2026-12-06
 
 Settings is reorganised into **You** and **This home** with one row layout throughout, the dashboard and the device pages count days in your time zone, and the date in the top bar can be hidden.

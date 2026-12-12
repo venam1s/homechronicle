@@ -5,7 +5,7 @@ homechronicle supports two protocols: **HomeKit** (HAP) and **Matter**. Everythi
 | Tab | Use it to |
 |-----|-----------|
 | **Browse** | See every device grouped by room, with its status, and open a device's detail page |
-| **Add Accessories** | Scan for and pair HomeKit accessories, and commission Matter accessories |
+| **Add Accessories** | Scan for and pair HomeKit accessories, and commission Matter accessories. With login enabled, only admins see this tab |
 | **Manage Accessories** | Rename devices, assign rooms, add notes, choose live-toast devices, and repair pairings |
 
 ## Browsing devices
@@ -171,7 +171,7 @@ The choice is stored in `listener/data/keep-together.json` (`KEEP_TOGETHER_FILE`
 | **Bell** | Choose whether this device triggers [live event toasts](settings.md#notifications) |
 | **Repair** (wrench icon) | Re-pair a HomeKit device whose pairing has broken |
 
-Each HomeKit device shows a status badge — **Logging**, **Stale**, **Not on network**, or **Needs Repair** (see [Connection status](#connection-status)). **Repair All** at the top repairs every HomeKit device in one go; any it skips are listed so you can repair them one at a time. Changes to names, rooms and notes save as you type, and a reminder at the top says how many devices still have no room.
+Each HomeKit device shows a status badge — **Logging**, **Stale**, **Not on network**, or **Needs Repair** (see [Connection status](#connection-status)). **Repair All** at the top repairs every HomeKit device in one go; any it skips are listed so you can repair them one at a time. With login enabled, **Repair All** and the per-device repair are shown to admins only. Changes to names, rooms and notes save as you type, and a reminder at the top says how many devices still have no room.
 
 ### Room assignment
 

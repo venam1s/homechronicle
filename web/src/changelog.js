@@ -10,6 +10,17 @@
  */
 const CHANGELOG = [
   {
+    version: 'v0.7.1',
+    title: 'Fixes for members, phones and the lighter palettes, and the rest of Settings on the shared row layout',
+    items: [
+      'Members can choose Email for an alert rule once an admin has set up SMTP. The form used to say "Email not configured".',
+      'Members no longer see Add Accessories, Repair All or the per-device repair on the Devices page. Only an admin can use them, and they used to answer "Forbidden".',
+      'Devices \u203a Manage Accessories on a phone shows full device names, and the status badge no longer covers the room and note fields.',
+      'Links and unselected switch options are easier to read: text on every page now meets the 4.5:1 contrast guideline in all twelve palettes, light and dark.',
+      'Settings \u203a Users & email and Settings \u203a Account use the same row layout as the rest of Settings. Use TLS is a switch, and Log out other devices has its own row.',
+    ],
+  },
+  {
     version: 'v0.7.0',
     title: 'Settings grouped into You and This home, days counted in your time zone, and switches to hide the date and the Alerts link',
     items: [

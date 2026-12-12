@@ -47,7 +47,7 @@ Password reset is email-based: choose **Forgot password?** on the sign-in page a
 | Appearance, toast, per-user preferences | Yes | Yes |
 | SMTP configuration (Settings › Users & email) | Yes | No |
 | User management (Settings › Users & email) | Yes | No |
-| Pair, unpair and scan for devices | Yes | No |
+| Pair, unpair, repair and scan for devices (Devices › Add Accessories, Repair All) | Yes | No |
 | Settings › Advanced (log level, Danger Zone) | Yes | No |
 
 For alert rule ownership and the email recipient constraint see [Alerts](alerts.md#who-sees-which-rules).
@@ -56,7 +56,7 @@ For alert rule ownership and the email recipient constraint see [Alerts](alerts.
 
 ![Active sessions list showing device user agents, IP addresses, and revoke buttons](../screenshots/settings-account-sessions.png)
 
-Each user can view their own active sessions — including the browser/device user agent and IP address captured at login — under **Settings › Account › Active Sessions**. Sessions can be revoked individually. Revoke is owner-only; admins cannot revoke other users' sessions.
+Each user can view their own active sessions — including the browser/device user agent and IP address captured at login — under **Settings › Account › Active Sessions**. Sessions can be revoked individually, or all at once except the one you're using with **Log out other devices**. Revoke is owner-only; admins cannot revoke other users' sessions.
 
 ## Household Model
 
